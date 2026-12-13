@@ -96,7 +96,8 @@ class AuthController extends Controller
             ->with('success', 'You have logged out successfully.');
     }
 
-    // API login using Sanctum
+
+    // API login using Sanctum SPA session authentication
     public function apiLogin(Request $request)
     {
         $validated = $request->validate([
@@ -118,25 +119,26 @@ class AuthController extends Controller
             ], 401);
         }
 
-        $token = $user->createToken(
-            $validated['device_name'] ?? 'API Client'
-        )->plainTextToken;
+        // Authenticate the user through the web guard.
+        Auth::guard('web')->login($user);
+
+        // Regenerate the session ID for security.
+        $request->session()->regenerate();
 
         return response()->json([
             'success' => true,
             'message' => 'Login successful.',
-            'data' => [
-                'user' => $user->load('roles'),
-                'token' => $token,
-                'token_type' => 'Bearer',
-            ],
         ], 200);
     }
 
-    // API logout
+    // API logout using Sanctum SPA session authentication
     public function apiLogout(Request $request)
     {
-        $request->user()->currentAccessToken()->delete();
+        Auth::guard('web')->logout();
+
+        $request->session()->invalidate();
+
+        $request->session()->regenerateToken();
 
         return response()->json([
             'success' => true,

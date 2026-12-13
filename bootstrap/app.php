@@ -16,18 +16,26 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
 
+        // Enable Laravel Sanctum SPA authentication.
+        $middleware->statefulApi();
+
+        // Register custom middleware aliases.
         $middleware->alias([
             'role' => RoleMiddleware::class,
         ]);
 
+        // Append locale middleware to web routes.
         $middleware->web(append: [
             SetLocale::class,
         ]);
 
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+
+        // Return JSON responses for API requests.
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) =>
                 $request->is('api/*') || $request->expectsJson(),
         );
+
     })->create();

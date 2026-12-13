@@ -15,21 +15,21 @@ Content-Type: application/json
 ### 2. GET ALL USERS
 GET http://127.0.0.1:8000/api/admin/users
 Accept: application/json
-Authorization: Bearer YOUR_TOKEN
+Authorization: Bearer 9|wd6Dq3ZY5Jk0PB1d6thcG65oYXFx8Qed7aTcK5DH56aaf768
 
 ###
 
 ### 3. GET SINGLE USER
 GET http://127.0.0.1:8000/api/admin/users/2
 Accept: application/json
-Authorization: Bearer YOUR_TOKEN
+Authorization: Bearer 9|wd6Dq3ZY5Jk0PB1d6thcG65oYXFx8Qed7aTcK5DH56aaf768
 
 ###
 
 ### 4. GET AUTHENTICATED USER
 GET http://127.0.0.1:8000/api/user
 Accept: application/json
-Authorization: Bearer YOUR_TOKEN
+Authorization: Bearer 9|wd6Dq3ZY5Jk0PB1d6thcG65oYXFx8Qed7aTcK5DH56aaf768
 
 ###
 
@@ -37,7 +37,7 @@ Authorization: Bearer YOUR_TOKEN
 POST http://127.0.0.1:8000/api/admin/users
 Accept: application/json
 Content-Type: application/json
-Authorization: Bearer YOUR_TOKEN
+Authorization: Bearer 9|wd6Dq3ZY5Jk0PB1d6thcG65oYXFx8Qed7aTcK5DH56aaf768
 
 {
     "name": "Test Developer",
@@ -52,7 +52,7 @@ Authorization: Bearer YOUR_TOKEN
 PUT http://127.0.0.1:8000/api/admin/users/2
 Accept: application/json
 Content-Type: application/json
-Authorization: Bearer YOUR_TOKEN
+Authorization: Bearer 9|wd6Dq3ZY5Jk0PB1d6thcG65oYXFx8Qed7aTcK5DH56aaf768
 
 {
     "name": "Salem Updated"
@@ -64,7 +64,7 @@ Authorization: Bearer YOUR_TOKEN
 PUT http://127.0.0.1:8000/api/admin/users/2/role
 Accept: application/json
 Content-Type: application/json
-Authorization: Bearer YOUR_TOKEN
+Authorization: Bearer 9|wd6Dq3ZY5Jk0PB1d6thcG65oYXFx8Qed7aTcK5DH56aaf768
 
 {
     "role": "admin"
@@ -73,26 +73,15 @@ Authorization: Bearer YOUR_TOKEN
 ###
 
 ### 8. DELETE USER
+# Do not execute until deletion behavior is verified.
+
 DELETE http://127.0.0.1:8000/api/admin/users/2
 Accept: application/json
-Authorization: Bearer YOUR_TOKEN
+Authorization: Bearer 9|wd6Dq3ZY5Jk0PB1d6thcG65oYXFx8Qed7aTcK5DH56aaf768
 
 ###
 
 ### 9. API LOGOUT
 POST http://127.0.0.1:8000/api/logout
 Accept: application/json
-Authorization: Bearer YOUR_TOKEN
-
-###
-
-### Test Admin Users API
-GET http://127.0.0.1:8000/api/admin/users
-Accept: application/json
-Authorization: Bearer YOUR_TOKEN
-
-
-
-GET http://127.0.0.1:8000/api/admin/users
-Accept: application/json
-Authorization: Bearer PASTE_YOUR_FULL_TOKEN_HERE
+Authorization: Bearer 9|wd6Dq3ZY5Jk0PB1d6thcG65oYXFx8Qed7aTcK5DH56aaf768
