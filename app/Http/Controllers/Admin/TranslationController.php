@@ -109,7 +109,11 @@ class TranslationController extends Controller
             $validated['value'] = $this->stringValue($validated['value']);
         }
 
-        if (array_key_exists('locale', $validated)) {\n            $validated['locale'] = $this->normalizeLocale($validated['locale']);\n        }\n\n        $translation->update($validated);
+        if (array_key_exists('locale', $validated)) {
+            $validated['locale'] = $this->normalizeLocale($validated['locale']);
+        }
+
+        $translation->update($validated);
 
         return response()->json([
             'success' => true,
@@ -190,7 +194,16 @@ class TranslationController extends Controller
         ]);
     }
 
-    private function normalizeLocale(string $locale): string\n    {\n        return match ($locale) {\n            'prs' => 'fa',\n            'pus' => 'ps',\n            default => $locale,\n        };\n    }\n\n    private function stringValue(mixed $value): ?string
+    private function normalizeLocale(string $locale): string
+    {
+        return match ($locale) {
+            'prs' => 'fa',
+            'pus' => 'ps',
+            default => $locale,
+        };
+    }
+
+    private function stringValue(mixed $value): ?string
     {
         if ($value === null) {
             return null;
