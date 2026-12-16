@@ -16,7 +16,7 @@ class TranslationController extends Controller
         $query = Translation::query();
 
         if ($request->filled('locale')) {
-            $query->where('locale', $request->input('locale'));
+            $query->where('locale', $this->normalizeLocale($request->input('locale')));
         }
         if ($request->filled('group')) {
             $query->where('group', $request->input('group'));
@@ -47,7 +47,7 @@ class TranslationController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'locale' => ['required', 'string', 'max:10'],
+            'locale' => ['required', 'string', 'in:en,fa,ps,prs,pus'],
             'group' => ['sometimes', 'string', 'max:100'],
             'key' => ['required', 'string', 'max:255'],
             'value' => ['nullable'],
@@ -63,7 +63,7 @@ class TranslationController extends Controller
 
         $translation = Translation::updateOrCreate(
             [
-                'locale' => $validated['locale'],
+                'locale' => $this->normalizeLocale($validated['locale']),
                 'group' => $validated['group'],
                 'key' => $validated['key'],
             ],
@@ -99,7 +99,7 @@ class TranslationController extends Controller
         $translation = Translation::findOrFail($id);
 
         $validated = $request->validate([
-            'locale' => ['sometimes', 'required', 'string', 'max:10'],
+            'locale' => ['sometimes', 'required', 'string', 'in:en,fa,ps,prs,pus'],
             'group' => ['sometimes', 'required', 'string', 'max:100'],
             'key' => ['sometimes', 'required', 'string', 'max:255'],
             'value' => ['sometimes', 'nullable'],
@@ -109,7 +109,7 @@ class TranslationController extends Controller
             $validated['value'] = $this->stringValue($validated['value']);
         }
 
-        $translation->update($validated);
+        if (array_key_exists('locale', $validated)) {\n            $validated['locale'] = $this->normalizeLocale($validated['locale']);\n        }\n\n        $translation->update($validated);
 
         return response()->json([
             'success' => true,
@@ -143,7 +143,7 @@ class TranslationController extends Controller
 
     public function publicIndex(Request $request)
     {
-        $locale = $request->input('locale', app()->getLocale());
+        $locale = $this->normalizeLocale($request->input('locale', app()->getLocale()));
         $translations = Translation::where('locale', $locale)
             ->orderBy('group')
             ->orderBy('key')
@@ -174,7 +174,7 @@ class TranslationController extends Controller
 
             Translation::updateOrCreate(
                 [
-                    'locale' => $translation['locale'],
+                    'locale' => $this->normalizeLocale($translation['locale']),
                     'group' => $translation['group'] ?? 'general',
                     'key' => $translation['key'],
                 ],
@@ -190,7 +190,7 @@ class TranslationController extends Controller
         ]);
     }
 
-    private function stringValue(mixed $value): ?string
+    private function normalizeLocale(string $locale): string\n    {\n        return match ($locale) {\n            'prs' => 'fa',\n            'pus' => 'ps',\n            default => $locale,\n        };\n    }\n\n    private function stringValue(mixed $value): ?string
     {
         if ($value === null) {
             return null;
