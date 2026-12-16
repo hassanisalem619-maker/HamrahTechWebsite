@@ -1,10 +1,10 @@
 <?php
 
-namespace App\\Http\\Controllers\\Admin;
+namespace App\Http\Controllers\Admin;
 
-use App\\Http\\Controllers\\Controller;
-use App\\Models\\Media;
-use App\\Models\\Page;
+use App\Http\Controllers\Controller;
+use App\Models\Media;
+use App\Models\Page;
 
 class DashboardController extends Controller
 {
