@@ -100,6 +100,16 @@ class AdminContentApiTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.navigation.home', 'Home');
 
+        $this->getJson('/api/translations?locale=prs')
+            ->assertOk()
+            ->assertJsonPath('data.navigation.home', 'خانه');
+
+        $this->getJson('/api/admin/dashboard')
+            ->assertOk()
+            ->assertJsonStructure([
+                'data' => ['publishedPages', 'mediaItems', 'pendingChanges', 'recentActivity'],
+            ]);
+
         $this->getJson('/api/settings')
             ->assertOk()
             ->assertJsonPath('data.site_name', 'HamrahTech')
