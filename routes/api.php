@@ -1,6 +1,7 @@
 
 <?php
 
+use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\TranslationController;
@@ -62,6 +63,10 @@ Route::middleware([
     'auth:sanctum',
     'role:admin,super_admin',
 ])->prefix('admin')->name('api.admin.')->group(function () {
+
+    // Dashboard summary
+    Route::get('/dashboard', [DashboardController::class, 'index'])
+        ->name('dashboard');
 
     // User management
     Route::apiResource('users', UserController::class)
