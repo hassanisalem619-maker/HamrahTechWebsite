@@ -2,9 +2,12 @@ import type { Language, TranslationSchema } from './i18n/translations';
 import { translations } from './i18n/translations';
 
 export const SITE_TRANSLATIONS_STORAGE_KEY = 'hamrah-site-translations';
+<<<<<<< Updated upstream
 const IMAGE_DATABASE_NAME = 'hamrah-site-content';
 const IMAGE_DATABASE_VERSION = 1;
 const IMAGE_STORE_NAME = 'replacements';
+=======
+>>>>>>> Stashed changes
 
 const imageModules = import.meta.glob<string>('./assets/images/*.{jpg,jpeg,png,webp,svg}', {
   eager: true,
@@ -30,6 +33,7 @@ export interface TranslationEntry {
 export type TranslationOverrides = Record<Language, Record<string, string>>;
 export type SiteImageOverrides = Record<string, string>;
 
+<<<<<<< Updated upstream
 const languages: Language[] = ['en', 'prs', 'pus'];
 
 export function readTranslationOverrides(): TranslationOverrides {
@@ -61,6 +65,8 @@ export function readTranslationOverrides(): TranslationOverrides {
   }
 }
 
+=======
+>>>>>>> Stashed changes
 export function getTranslationEntries(value: unknown, prefix = ''): TranslationEntry[] {
   if (typeof value === 'string') {
     return prefix ? [{ path: prefix, value }] : [];
@@ -119,14 +125,18 @@ export function applyTranslationOverrides(
   return translated;
 }
 
+<<<<<<< Updated upstream
 export function saveTranslationOverrides(overrides: TranslationOverrides): void {
   window.localStorage.setItem(SITE_TRANSLATIONS_STORAGE_KEY, JSON.stringify(overrides));
 }
 
+=======
+>>>>>>> Stashed changes
 export function getSiteImageId(source: string): string | null {
   return imageIdByUrl.get(source) ?? null;
 }
 
+<<<<<<< Updated upstream
 function openImageDatabase(): Promise<IDBDatabase> {
   if (!('indexedDB' in window)) {
     return Promise.reject(new Error('This browser does not support local image storage.'));
@@ -204,6 +214,10 @@ export async function deleteSiteImageOverride(assetId: string): Promise<void> {
   } finally {
     database.close();
   }
+=======
+export function getSiteImageSource(filename: string): string {
+  return SITE_IMAGE_ASSETS.find((asset) => asset.name === filename)?.url ?? filename;
+>>>>>>> Stashed changes
 }
 
 export function getDefaultTranslation(language: Language, path: string): string | null {

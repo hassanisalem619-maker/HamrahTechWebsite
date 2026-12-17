@@ -5,6 +5,7 @@ import { ScrollReveal, StaggerContainer, StaggerItem } from '../components/Scrol
 import { Footer } from '../components/Footer';
 import { SiteIcon } from '../components/SiteIcon';
 import { SiteImage } from '../components/SiteImage';
+<<<<<<< Updated upstream
 import { readAdminPageContent } from '../API';
 
 // Image Assets
@@ -259,6 +260,19 @@ export const GalleryView: React.FC = () => {
   };
 
   const curContent = content[language === 'prs' ? 'prs' : language === 'pus' ? 'pus' : 'en'];
+=======
+import { getSiteImageSource } from '../siteContent';
+
+export const GalleryView: React.FC = () => {
+  const { language, isRtl, openConsultationModal, pageContent, t } = useApp();
+  const galleryDraft = pageContent.gallery;
+  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [searchQuery, setSearchQuery] = useState<string>('');
+
+  const content = t.galleryPage;
+
+  const curContent = content;
+>>>>>>> Stashed changes
 
   const filteredProducts = curContent.products.filter(item => {
     const matchesCat = selectedCategory === 'all' || item.category === selectedCategory;
@@ -285,10 +299,17 @@ export const GalleryView: React.FC = () => {
               </span>
             </div>
             <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-[#0D1C2E] dark:text-white tracking-tight leading-tight max-w-3xl mx-auto mb-6">
+<<<<<<< Updated upstream
               {galleryDraft?.title || curContent.title}
             </h1>
             <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto leading-relaxed font-light mb-10">
               {galleryDraft?.description || curContent.subtitle}
+=======
+              {language === 'en' && galleryDraft?.title ? galleryDraft.title : curContent.title}
+            </h1>
+            <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto leading-relaxed font-light mb-10">
+              {language === 'en' ? galleryDraft?.description || curContent.subtitle : curContent.subtitle}
+>>>>>>> Stashed changes
             </p>
 
             {galleryDraft?.imageUrl && <SiteImage src={galleryDraft.imageUrl} alt={galleryDraft.title} className="mx-auto mb-10 h-40 w-full max-w-xl rounded-2xl object-cover shadow-xl" />}
@@ -342,7 +363,11 @@ export const GalleryView: React.FC = () => {
                 <div>
                   <div className="h-56 w-full relative overflow-hidden bg-slate-200 dark:bg-slate-900">
                     <SiteImage
+<<<<<<< Updated upstream
                       src={product.img}
+=======
+                      src={getSiteImageSource(product.img)}
+>>>>>>> Stashed changes
                       alt={product.title}
                       className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                       referrerPolicy="no-referrer"

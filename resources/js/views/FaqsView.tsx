@@ -7,7 +7,11 @@ import logoImg from '../assets/images/logo.jpg';
 import { Footer } from '../components/Footer';
 import { SiteIcon } from '../components/SiteIcon';
 import { SiteImage } from '../components/SiteImage';
+<<<<<<< Updated upstream
 import { readAdminPageContent } from '../API';
+=======
+import { publicContentApi } from '../API';
+>>>>>>> Stashed changes
 
 // Helper for localizing digits based on language
 const formatLocalizedDigits = (text: string, lang: string) => {
@@ -16,6 +20,7 @@ const formatLocalizedDigits = (text: string, lang: string) => {
   return text.replace(/\d/g, (x) => digits[parseInt(x)]);
 };
 
+<<<<<<< Updated upstream
 const localizedContent = {
   en: {
     metaTitle: "FAQs & Contact | Hamrah Tech",
@@ -198,6 +203,77 @@ export const FaqsView: React.FC = () => {
   };
 
   const currentT = localizedContent[language] || localizedContent.en;
+=======
+
+
+export const FaqsView: React.FC = () => {
+  const { language, isRtl, openConsultationModal, pageContent, t } = useApp();
+  const faqsDraft = pageContent.faqs;
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+
+  const [leadForm, setLeadForm] = useState({ fullName: '', email: '', message: '', newsletter: false });
+  const [leadSubmitted, setLeadSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submissionError, setSubmissionError] = useState<string | null>(null);
+
+  const faqItems = [
+    { id: '01', q: t.faqs.q1, a: t.faqs.a1 },
+    { id: '02', q: t.faqs.q2, a: t.faqs.a2 },
+    { id: '03', q: t.faqs.q3, a: t.faqs.a3 },
+    { id: '04', q: t.faqs.q4, a: t.faqs.a4 },
+    { id: '05', q: t.faqs.q5, a: t.faqs.a5 },
+    { id: '06', q: t.faqs.q6, a: t.faqs.a6 },
+    { id: '07', q: t.faqs.q7, a: t.faqs.a7 },
+    { id: '08', q: t.faqs.q8, a: t.faqs.a8 },
+  ].map((item) => ({
+    ...item,
+    q: item.q.replace(/^[0-9۰-۹]+\.\s*/, ''),
+  }));
+  const currentT = {
+    metaTitle: `${t.faqs.title} | Hamrah Tech`,
+    badgeResponse: t.faqs.formResponseTime,
+    formTitle: t.faqs.formTitle,
+    fieldName: t.faqs.namePlaceholder,
+    fieldEmail: t.faqs.emailPlaceholder,
+    fieldMessage: t.faqs.messagePlaceholder,
+    subscribeNews: t.faqs.subscribeNews,
+    submitNow: t.faqs.submitNow,
+    successMsg: t.contact.submissionSuccess,
+    ctaTitle: t.faqs.ctaTitle,
+    ctaBtn: t.faqs.ctaButton,
+    faqEyebrow: t.faqs.badge,
+    faqTitle: t.faqs.title,
+    faqItems,
+  };
+
+  useEffect(() => {
+    document.title = currentT.metaTitle;
+  }, [currentT.metaTitle]);
+
+  const handleLeadSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    setSubmissionError(null);
+    try {
+      await publicContentApi.submitContact({
+        name: leadForm.fullName,
+        email: leadForm.email,
+        message: leadForm.message,
+        subscribe_newsletter: leadForm.newsletter,
+      });
+      setLeadSubmitted(true);
+      setTimeout(() => {
+        setLeadSubmitted(false);
+        setLeadForm({ fullName: '', email: '', message: '', newsletter: false });
+      }, 4500);
+    } catch (error) {
+      console.error('Unable to submit the FAQ contact form to the backend.', error);
+      setSubmissionError(t.contact.submissionError);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+>>>>>>> Stashed changes
 
   return (
     <div className="flex flex-col w-full min-h-screen bg-[#F8F9FF] dark:bg-[#0A1224] text-[#44474E] dark:text-[#9CA3AF] selection:bg-[#2EE6D6] selection:text-[#0F2040] transition-colors duration-300 pt-20">
@@ -292,11 +368,22 @@ export const FaqsView: React.FC = () => {
                       </label>
                     </div>
 
+<<<<<<< Updated upstream
                     <button
                       type="submit"
                       className="w-full py-4 px-6 bg-[#0F2040] dark:bg-[#2EE6D6] hover:bg-[#172B52] dark:hover:bg-[#52EDE1] text-white dark:text-[#0F2040] active:scale-[0.98] rounded-full transition-all duration-300 font-extrabold text-sm flex items-center justify-between group cursor-pointer shadow-xl"
                     >
                       <span className="font-black uppercase tracking-wider">{currentT.submitNow}</span>
+=======
+                    {submissionError && <p role="alert" className="text-sm text-red-600 dark:text-red-300">{submissionError}</p>}
+
+                    <button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="w-full py-4 px-6 bg-[#0F2040] dark:bg-[#2EE6D6] hover:bg-[#172B52] dark:hover:bg-[#52EDE1] text-white dark:text-[#0F2040] active:scale-[0.98] rounded-full transition-all duration-300 font-extrabold text-sm flex items-center justify-between group cursor-pointer shadow-xl"
+                    >
+                      <span className="font-black uppercase tracking-wider">{isSubmitting ? t.contact.submitRequest : currentT.submitNow}</span>
+>>>>>>> Stashed changes
                       <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:translate-x-1.5 dir-rtl:group-hover:-translate-x-1.5 shadow-md">
                         <SiteIcon name={isRtl ? 'arrow_back' : 'arrow_forward'} className="text-white dark:text-[#0F2040] text-sm font-black" />
                       </div>
@@ -319,9 +406,15 @@ export const FaqsView: React.FC = () => {
                   <span className="text-xs font-bold uppercase tracking-widest text-[#087A6D] dark:text-[#00F5D4]">{currentT.faqEyebrow}</span>
                 </div>
                 <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-[#0D1C2E] dark:text-white tracking-tight leading-none">
+<<<<<<< Updated upstream
                   {faqsDraft?.title || currentT.faqTitle}
                 </h2>
                 {faqsDraft?.description && <p className="mt-4 max-w-2xl text-sm leading-6 text-slate-500 dark:text-slate-300">{faqsDraft.description}</p>}
+=======
+                  {language === 'en' ? faqsDraft?.title || currentT.faqTitle : currentT.faqTitle}
+                </h2>
+                {language === 'en' && faqsDraft?.description && <p className="mt-4 max-w-2xl text-sm leading-6 text-slate-500 dark:text-slate-300">{faqsDraft.description}</p>}
+>>>>>>> Stashed changes
               </div>
 
               <div className="flex flex-col space-y-4">

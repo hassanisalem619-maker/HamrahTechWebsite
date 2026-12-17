@@ -7,6 +7,7 @@ use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
+<<<<<<< Updated upstream
     /**
      * A basic test example.
      */
@@ -15,5 +16,12 @@ class ExampleTest extends TestCase
         $response = $this->get('/');
 
         $response->assertStatus(200);
+=======
+    public function test_the_home_page_serves_the_site(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('id="app"', false);
+>>>>>>> Stashed changes
     }
 }

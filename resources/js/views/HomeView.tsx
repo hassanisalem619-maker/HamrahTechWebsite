@@ -5,7 +5,11 @@ import { AnimatedCounter, formatLocalizedNumber } from '../components/AnimatedCo
 import { motion, AnimatePresence, useScroll, useTransform, useSpring } from 'motion/react';
 import { SiteIcon, type SiteIconName } from '../components/SiteIcon';
 import { SiteImage } from '../components/SiteImage';
+<<<<<<< Updated upstream
 import { readAdminPageContent } from '../API';
+=======
+import { publicContentApi } from '../API';
+>>>>>>> Stashed changes
 
 // Local Image Imports
 import founderImg from '../assets/images/founder.jpg';
@@ -50,8 +54,13 @@ const StepCard: React.FC<StepCardProps> = ({ step, index, isRtl }) => {
 };
 
 export const HomeView: React.FC = () => {
+<<<<<<< Updated upstream
   const { t, isRtl, language, openConsultationModal } = useApp();
   const homeContent = readAdminPageContent('home');
+=======
+  const { t, isRtl, language, openConsultationModal, pageContent } = useApp();
+  const homeContent = pageContent.home;
+>>>>>>> Stashed changes
 
   // Scroll logic for the text-fill animation in About Section
   const aboutSectionRef = useRef<HTMLElement>(null);
@@ -143,7 +152,11 @@ export const HomeView: React.FC = () => {
         };
     }
   };
+<<<<<<< Updated upstream
   const strategyTitle = getStrategyTitle();
+=======
+  const strategyTitle = { normal: '', highlight: t.strategyGrid.title };
+>>>>>>> Stashed changes
 
   const getStoryTitle = () => {
     switch (language) {
@@ -165,7 +178,11 @@ export const HomeView: React.FC = () => {
         };
     }
   };
+<<<<<<< Updated upstream
   const storyTitle = getStoryTitle();
+=======
+  const storyTitle = { normal: '', highlight: t.story.title };
+>>>>>>> Stashed changes
 
   const getServicesTitle = () => {
     switch (language) {
@@ -187,7 +204,11 @@ export const HomeView: React.FC = () => {
         };
     }
   };
+<<<<<<< Updated upstream
   const servicesTitle = getServicesTitle();
+=======
+  const servicesTitle = { normal: '', highlight: t.servicesExplorer.title };
+>>>>>>> Stashed changes
 
   const getTeamTitle = () => {
     switch (language) {
@@ -209,7 +230,11 @@ export const HomeView: React.FC = () => {
         };
     }
   };
+<<<<<<< Updated upstream
   const teamTitle = getTeamTitle();
+=======
+  const teamTitle = { normal: '', highlight: t.teamCarousel.title };
+>>>>>>> Stashed changes
 
   // Interactive States
   const [activeServiceTab, setActiveServiceTab] = useState<ServiceTab>('brand');
@@ -258,6 +283,7 @@ export const HomeView: React.FC = () => {
   // Lead Form State
   const [leadForm, setLeadForm] = useState({ fullName: '', email: '', message: '', newsletter: true });
   const [leadSubmitted, setLeadSubmitted] = useState(false);
+<<<<<<< Updated upstream
 
   const handleLeadSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -266,6 +292,33 @@ export const HomeView: React.FC = () => {
       setLeadSubmitted(false);
       setLeadForm({ fullName: '', email: '', message: '', newsletter: true });
     }, 4000);
+=======
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submissionError, setSubmissionError] = useState<string | null>(null);
+
+  const handleLeadSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    setSubmissionError(null);
+    try {
+      await publicContentApi.submitContact({
+        name: leadForm.fullName,
+        email: leadForm.email,
+        message: leadForm.message,
+        subscribe_newsletter: leadForm.newsletter,
+      });
+      setLeadSubmitted(true);
+      setTimeout(() => {
+        setLeadSubmitted(false);
+        setLeadForm({ fullName: '', email: '', message: '', newsletter: true });
+      }, 4500);
+    } catch (error) {
+      console.error('Unable to submit the home page contact form to the backend.', error);
+      setSubmissionError(t.contact.submissionError);
+    } finally {
+      setIsSubmitting(false);
+    }
+>>>>>>> Stashed changes
   };
 
   const getServiceData = () => {
@@ -276,7 +329,11 @@ export const HomeView: React.FC = () => {
           desc: t.servicesExplorer.brandDesc,
           bullets: t.servicesExplorer.brandBullets,
           icon: 'polyline' as const,
+<<<<<<< Updated upstream
           chips: ['Logo design', 'Typography & Color Systems', 'Social Media Visuals', 'Marketing Creatives'],
+=======
+          chips: t.servicesExplorer.brandBullets,
+>>>>>>> Stashed changes
         };
       case 'web':
         return {
@@ -284,7 +341,11 @@ export const HomeView: React.FC = () => {
           desc: t.servicesExplorer.webDesc,
           bullets: t.servicesExplorer.webBullets,
           icon: 'web' as const,
+<<<<<<< Updated upstream
           chips: ['Vite & Next.js', 'High-Converting Layouts', 'UX/UI Engineering', 'Optimized Performance'],
+=======
+          chips: t.servicesExplorer.webBullets,
+>>>>>>> Stashed changes
         };
       case 'seo':
         return {
@@ -292,7 +353,11 @@ export const HomeView: React.FC = () => {
           desc: t.servicesExplorer.seoDesc,
           bullets: t.servicesExplorer.seoBullets,
           icon: 'search' as const,
+<<<<<<< Updated upstream
           chips: ['Google Rank Optimization', 'Keyword Strategy', 'Technical Audits', 'Local SEO & Maps'],
+=======
+          chips: t.servicesExplorer.seoBullets,
+>>>>>>> Stashed changes
         };
       case 'ads':
         return {
@@ -300,7 +365,11 @@ export const HomeView: React.FC = () => {
           desc: t.servicesExplorer.adsDesc,
           bullets: t.servicesExplorer.adsBullets,
           icon: 'campaign' as const,
+<<<<<<< Updated upstream
           chips: ['Meta Ads Manager', 'Google Search Ads', 'Retargeting Funnels', 'A/B Creative Testing'],
+=======
+          chips: t.servicesExplorer.adsBullets,
+>>>>>>> Stashed changes
         };
       case 'social':
         return {
@@ -308,7 +377,11 @@ export const HomeView: React.FC = () => {
           desc: t.servicesExplorer.socialDesc,
           bullets: t.servicesExplorer.socialBullets,
           icon: 'forum' as const,
+<<<<<<< Updated upstream
           chips: ['Content Production', 'Audience Growth', 'Community Building', 'Analytics Reports'],
+=======
+          chips: t.servicesExplorer.socialBullets,
+>>>>>>> Stashed changes
         };
     }
   };
@@ -333,6 +406,15 @@ export const HomeView: React.FC = () => {
     },
   ];
 
+<<<<<<< Updated upstream
+=======
+  const googleReviews = [
+    { name: t.googleReviews.r1Name, text: t.googleReviews.r1Text, time: t.googleReviews.r1Time },
+    { name: t.googleReviews.r2Name, text: t.googleReviews.r2Text, time: t.googleReviews.r2Time },
+    { name: t.googleReviews.r3Name, text: t.googleReviews.r3Text, time: t.googleReviews.r3Time },
+  ];
+
+>>>>>>> Stashed changes
   const touchStartX = useRef<number | null>(null);
 
   const handleNextTeam = () => {
@@ -394,14 +476,24 @@ export const HomeView: React.FC = () => {
           {/* Centered H1: "Full-Service Digital Solutions To Get You More Leads & Growth" */}
           <ScrollReveal variant="fade-up" delay={0.1}>
             <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold text-[#0B1F3A] dark:text-white tracking-tight leading-[1.1] mb-8 max-w-5xl">
+<<<<<<< Updated upstream
               {homeContent?.title || <>Full-Service <span className="bg-gradient-to-r from-[#0B1F3A] via-[#0B1F3A] to-[#00F5D4] dark:from-[#00F5D4] dark:via-[#00D7BB] dark:to-[#00F5D4] bg-clip-text text-transparent">Digital Solutions</span> To Get You More Leads & Growth</>}
+=======
+              {language === 'en' && homeContent?.title
+                ? homeContent.title
+                : <>{t.hero.headlinePart1} <span className="bg-gradient-to-r from-[#0B1F3A] via-[#0B1F3A] to-[#00F5D4] dark:from-[#00F5D4] dark:via-[#00D7BB] dark:to-[#00F5D4] bg-clip-text text-transparent">{t.hero.headlineHighlight}</span></>}
+>>>>>>> Stashed changes
             </h1>
           </ScrollReveal>
 
           {/* Short muted paragraph below */}
           <ScrollReveal variant="fade-up" delay={0.2}>
             <p className="text-base sm:text-lg text-slate-600 dark:text-slate-400 max-w-[600px] leading-relaxed mb-10">
+<<<<<<< Updated upstream
               {homeContent?.description || t.hero.description1}
+=======
+              {language === 'en' ? homeContent?.description || t.hero.description1 : t.hero.description1}
+>>>>>>> Stashed changes
             </p>
           </ScrollReveal>
 
@@ -415,7 +507,11 @@ export const HomeView: React.FC = () => {
               onClick={openConsultationModal}
               className="px-8 py-4 bg-[#0B1F3A] dark:bg-[#00F5D4] hover:bg-[#172B52] dark:hover:bg-[#00F5D4] text-white dark:text-[#0B1F3A] font-bold rounded-full transition-all duration-300 shadow-xl hover:shadow-[#00F5D4]/20 cursor-pointer text-sm sm:text-base transform active:scale-95"
             >
+<<<<<<< Updated upstream
               Get a Free Consultation
+=======
+              {t.hero.bookConsultation}
+>>>>>>> Stashed changes
             </button>
           </ScrollReveal>
         </div>
@@ -973,7 +1069,11 @@ export const HomeView: React.FC = () => {
                 <SiteIcon key={s} name="star" className="fill-1" />
               ))}
             </div>
+<<<<<<< Updated upstream
             <h4 className="text-lg font-extrabold text-[#0B1F3A] dark:text-white">15 Google reviews</h4>
+=======
+            <h4 className="text-lg font-extrabold text-[#0B1F3A] dark:text-white">{t.googleReviews.reviewsCount}</h4>
+>>>>>>> Stashed changes
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed max-w-xs">
               Direct and unfiltered client feedback vetted through independent business registries.
             </p>
@@ -981,7 +1081,11 @@ export const HomeView: React.FC = () => {
               onClick={openConsultationModal}
               className="px-4 py-2 text-xs font-bold rounded-full border border-[#DCE9FF] dark:border-white/15 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:border-[#00F5D4] transition-colors cursor-pointer"
             >
+<<<<<<< Updated upstream
               Write a review
+=======
+              {t.googleReviews.writeReview}
+>>>>>>> Stashed changes
             </button>
           </div>
 
@@ -994,12 +1098,16 @@ export const HomeView: React.FC = () => {
             <div className="flex gap-6 animate-marquee-left hover:[animation-play-state:paused]">
               
               {/* Reviews cards */}
+<<<<<<< Updated upstream
               {[
                 { name: 'Ahmad Seyar', r: '5★', t: 'Excellent software engineering and design.' },
                 { name: 'Sarah Miller', r: '5★', t: 'Our inquiries quadrupled in under three months.' },
                 { name: 'David Koenig', r: '5★', t: 'Extremely direct, fast, and structured workflow.' },
                 { name: 'Sediqi Khan', r: '5★', t: 'Flawless localized strategy for e-commerce growth.' },
               ].map((rev, idx) => (
+=======
+              {googleReviews.map((rev, idx) => (
+>>>>>>> Stashed changes
                 <div
                   key={idx}
                   className="w-[280px] p-6 rounded-2xl bg-white dark:bg-[#0B1F3A] border border-[#DCE9FF] dark:border-white/5 shadow-lg flex flex-col justify-between shrink-0"
@@ -1007,29 +1115,45 @@ export const HomeView: React.FC = () => {
                   <div>
                     <div className="flex justify-between items-center mb-3">
                       <span className="text-xs font-extrabold text-[#0B1F3A] dark:text-white">{rev.name}</span>
+<<<<<<< Updated upstream
                       <span className="text-[10px] text-slate-500 dark:text-slate-400">2 weeks ago</span>
+=======
+                      <span className="text-[10px] text-slate-500 dark:text-slate-400">{rev.time}</span>
+>>>>>>> Stashed changes
                     </div>
                     <div className="text-yellow-400 text-xs flex gap-0.5 mb-3">
                       ★★★★★
                     </div>
                     <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-3">
+<<<<<<< Updated upstream
                       "{rev.t}"
                     </p>
                   </div>
                   <div className="mt-4 pt-3 border-t border-[#DCE9FF] dark:border-white/5 flex justify-between items-center">
                     <span className="text-[10px] font-mono tracking-widest text-[#00F5D4]">GOOGLE USER</span>
+=======
+                      "{rev.text}"
+                    </p>
+                  </div>
+                  <div className="mt-4 pt-3 border-t border-[#DCE9FF] dark:border-white/5 flex justify-between items-center">
+                    <span className="text-[10px] font-mono tracking-widest text-[#00F5D4]">{t.googleReviews.verifiedUser}</span>
+>>>>>>> Stashed changes
                     <SiteIcon name="check_circle" className="text-sm text-slate-500 dark:text-slate-400" />
                   </div>
                 </div>
               ))}
 
               {/* Duplicate reviews cards for marquee */}
+<<<<<<< Updated upstream
               {[
                 { name: 'Ahmad Seyar', r: '5★', t: 'Excellent software engineering and design.' },
                 { name: 'Sarah Miller', r: '5★', t: 'Our inquiries quadrupled in under three months.' },
                 { name: 'David Koenig', r: '5★', t: 'Extremely direct, fast, and structured workflow.' },
                 { name: 'Sediqi Khan', r: '5★', t: 'Flawless localized strategy for e-commerce growth.' },
               ].map((rev, idx) => (
+=======
+              {googleReviews.map((rev, idx) => (
+>>>>>>> Stashed changes
                 <div
                   key={`dup-${idx}`}
                   className="w-[280px] p-6 rounded-2xl bg-white dark:bg-[#0B1F3A] border border-[#DCE9FF] dark:border-white/5 shadow-lg flex flex-col justify-between shrink-0"
@@ -1037,17 +1161,29 @@ export const HomeView: React.FC = () => {
                   <div>
                     <div className="flex justify-between items-center mb-3">
                       <span className="text-xs font-extrabold text-white">{rev.name}</span>
+<<<<<<< Updated upstream
                       <span className="text-[10px] text-slate-500 dark:text-slate-400">2 weeks ago</span>
+=======
+                      <span className="text-[10px] text-slate-500 dark:text-slate-400">{rev.time}</span>
+>>>>>>> Stashed changes
                     </div>
                     <div className="text-yellow-400 text-xs flex gap-0.5 mb-3">
                       ★★★★★
                     </div>
                     <p className="text-xs text-slate-400 leading-relaxed line-clamp-3">
+<<<<<<< Updated upstream
                       "{rev.t}"
                     </p>
                   </div>
                   <div className="mt-4 pt-3 border-t border-white/5 flex justify-between items-center">
                     <span className="text-[10px] font-mono tracking-widest text-[#00F5D4]">GOOGLE USER</span>
+=======
+                      "{rev.text}"
+                    </p>
+                  </div>
+                  <div className="mt-4 pt-3 border-t border-white/5 flex justify-between items-center">
+                    <span className="text-[10px] font-mono tracking-widest text-[#00F5D4]">{t.googleReviews.verifiedUser}</span>
+>>>>>>> Stashed changes
                     <SiteIcon name="check_circle" className="text-sm text-slate-500 dark:text-slate-400" />
                   </div>
                 </div>
@@ -1299,6 +1435,7 @@ export const HomeView: React.FC = () => {
           <div id="contact" className="lg:col-span-5 bg-white dark:bg-[#0B1F3A] border border-[#DCE9FF] dark:border-white/10 p-8 sm:p-10 rounded-3xl shadow-2xl relative">
             <div className="absolute -top-3 left-6 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[10px] text-emerald-400 font-extrabold flex items-center gap-1.5 shadow-md">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+<<<<<<< Updated upstream
               <span>Response time: 1 hour</span>
             </div>
 
@@ -1307,6 +1444,16 @@ export const HomeView: React.FC = () => {
             {leadSubmitted ? (
               <div className="p-6 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-sm font-bold text-center">
                 ✓ Thank you! Our strategy team will contact you within 1 hour.
+=======
+              <span>{t.faqs.formResponseTime}</span>
+            </div>
+
+            <h3 className="text-2xl font-extrabold text-[#0B1F3A] dark:text-white mt-2 mb-6">{t.faqs.formTitle}</h3>
+
+            {leadSubmitted ? (
+              <div className="p-6 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-sm font-bold text-center">
+                ✓ {t.contact.submissionSuccess}
+>>>>>>> Stashed changes
               </div>
             ) : (
               <form onSubmit={handleLeadSubmit} className="space-y-6">
@@ -1352,6 +1499,7 @@ export const HomeView: React.FC = () => {
                     className="rounded text-[#00F5D4] bg-slate-100 dark:bg-slate-800 border-[#DCE9FF] dark:border-white/10"
                   />
                   <label htmlFor="subscribeNews" className="text-xs text-slate-600 dark:text-slate-400 cursor-pointer">
+<<<<<<< Updated upstream
                     Subscribe to Newsletter
                   </label>
                 </div>
@@ -1362,6 +1510,21 @@ export const HomeView: React.FC = () => {
                 >
                   <SiteIcon name="arrow_outward" className="text-sm bg-white/10 rounded-full p-0.5" />
                   <span>Submit now</span>
+=======
+                    {t.faqs.subscribeNews}
+                  </label>
+                </div>
+
+                {submissionError && <p role="alert" className="text-sm font-semibold text-red-600 dark:text-red-400">{submissionError}</p>}
+
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="w-full py-4 bg-[#0B1F3A] dark:bg-[#00F5D4] hover:bg-[#172B52] dark:hover:bg-[#00F5D4] text-white dark:text-[#0B1F3A] font-bold text-sm rounded-full shadow-lg flex items-center justify-center gap-2 cursor-pointer transition-all disabled:cursor-wait disabled:opacity-60"
+                >
+                  <SiteIcon name="arrow_outward" className="text-sm bg-white/10 rounded-full p-0.5" />
+                  <span>{t.faqs.submitNow}</span>
+>>>>>>> Stashed changes
                 </button>
               </form>
             )}
@@ -1376,14 +1539,22 @@ export const HomeView: React.FC = () => {
               </span>
             </div>
 
+<<<<<<< Updated upstream
             <h2 className="text-3xl sm:text-5xl font-extrabold text-[#0B1F3A] dark:text-white tracking-tight">
               Learn more from FAQs
             </h2>
+=======
+            <h2 className="text-3xl sm:text-5xl font-extrabold text-[#0B1F3A] dark:text-white tracking-tight">{t.faqs.title}</h2>
+>>>>>>> Stashed changes
 
             {/* Category tabs use the brand color for the active state */}
             <div className="flex border-b border-[#DCE9FF] dark:border-white/10 w-full mb-8">
               <button className="px-4 py-2.5 text-xs font-bold text-[#0B1F3A] dark:text-white uppercase tracking-widest border-b-2 border-[#0B1F3A] dark:border-[#00F5D4] transition-all cursor-pointer">
+<<<<<<< Updated upstream
                 General Ask
+=======
+                {t.faqs.categoryTab}
+>>>>>>> Stashed changes
               </button>
             </div>
 
@@ -1452,13 +1623,18 @@ export const HomeView: React.FC = () => {
                 Hamrah<span className="text-[#0B1F3A] dark:text-[#00F5D4]">Tech</span>
               </span>
               <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed max-w-sm">
+<<<<<<< Updated upstream
                 A highly premium, full-service digital agency delivering high-performance web engineering and localized conversion marketing strategy.
+=======
+                {t.footer.bio}
+>>>>>>> Stashed changes
               </p>
             </div>
 
             {/* Quick Links */}
             <div className="lg:col-span-2 space-y-3 text-left">
               <h4 className="text-xs font-bold text-slate-800 dark:text-slate-300 uppercase tracking-widest">
+<<<<<<< Updated upstream
                 Quick Links
               </h4>
               <ul className="space-y-2 text-xs text-slate-500 dark:text-slate-400 font-semibold">
@@ -1468,24 +1644,47 @@ export const HomeView: React.FC = () => {
                 <li><a href="#faqs" className="hover:text-[#00F5D4] transition-colors">FAQ's</a></li>
                 <li><a href="#contact" className="hover:text-[#00F5D4] transition-colors">Contact</a></li>
                 <li><a href="#hero" className="hover:text-[#00F5D4] transition-colors">Blogs</a></li>
+=======
+                {t.footer.quickLinks}
+              </h4>
+              <ul className="space-y-2 text-xs text-slate-500 dark:text-slate-400 font-semibold">
+                <li><a href="#hero" className="hover:text-[#00F5D4] transition-colors">{t.nav.home}</a></li>
+                <li><a href="#about" className="hover:text-[#00F5D4] transition-colors">{t.nav.aboutUs}</a></li>
+                <li><a href="#services" className="hover:text-[#00F5D4] transition-colors">{t.nav.services}</a></li>
+                <li><a href="#faqs" className="hover:text-[#00F5D4] transition-colors">{t.nav.faqs}</a></li>
+                <li><a href="#contact" className="hover:text-[#00F5D4] transition-colors">{t.nav.contact}</a></li>
+                <li><a href="/gallery" className="hover:text-[#00F5D4] transition-colors">{t.nav.gallery}</a></li>
+>>>>>>> Stashed changes
               </ul>
             </div>
 
             {/* All Pages */}
             <div className="lg:col-span-2 space-y-3 text-left">
               <h4 className="text-xs font-bold text-slate-800 dark:text-slate-300 uppercase tracking-widest">
+<<<<<<< Updated upstream
                 All Pages
               </h4>
               <ul className="space-y-2 text-xs text-slate-500 dark:text-slate-400 font-semibold">
                 <li><a href="#faqs" className="hover:text-[#00F5D4] transition-colors">Privacy Policy</a></li>
                 <li><a href="#faqs" className="hover:text-[#00F5D4] transition-colors">Terms & Condition</a></li>
+=======
+                {t.footer.allPages}
+              </h4>
+              <ul className="space-y-2 text-xs text-slate-500 dark:text-slate-400 font-semibold">
+                <li><a href="#faqs" className="hover:text-[#00F5D4] transition-colors">{t.footer.privacyPolicy}</a></li>
+                <li><a href="#faqs" className="hover:text-[#00F5D4] transition-colors">{t.footer.termsOfService}</a></li>
+>>>>>>> Stashed changes
               </ul>
             </div>
 
             {/* Social Media column with circular icon buttons */}
             <div className="lg:col-span-3 space-y-3 text-left">
               <h4 className="text-xs font-bold text-slate-800 dark:text-slate-300 uppercase tracking-widest">
+<<<<<<< Updated upstream
                 Social Media
+=======
+                {t.footer.socialMedia}
+>>>>>>> Stashed changes
               </h4>
               <div className="flex items-center gap-3 pt-2">
                 {['Instagram', 'LinkedIn', 'Facebook', 'TikTok', 'X'].map((social) => (
@@ -1509,7 +1708,11 @@ export const HomeView: React.FC = () => {
                 <SiteIcon name="location_on" className="text-sm" />
               </div>
               <div>
+<<<<<<< Updated upstream
                 <p className="text-slate-500 uppercase tracking-widest text-[9px] font-bold">Office Address</p>
+=======
+                <p className="text-slate-500 uppercase tracking-widest text-[9px] font-bold">{t.footer.officeAddress}</p>
+>>>>>>> Stashed changes
                 <p className="text-[#0B1F3A] dark:text-white mt-0.5">{t.contact.addressVal}</p>
               </div>
             </div>
@@ -1519,7 +1722,11 @@ export const HomeView: React.FC = () => {
                 <SiteIcon name="support_agent" className="text-sm" />
               </div>
               <div>
+<<<<<<< Updated upstream
                 <p className="text-slate-500 uppercase tracking-widest text-[9px] font-bold">24/7 Support</p>
+=======
+                <p className="text-slate-500 uppercase tracking-widest text-[9px] font-bold">{t.footer.support247}</p>
+>>>>>>> Stashed changes
                 <p className="text-[#0B1F3A] dark:text-white mt-0.5">{t.contact.phoneVal} · {t.contact.emailVal}</p>
               </div>
             </div>
@@ -1529,7 +1736,11 @@ export const HomeView: React.FC = () => {
                 <SiteIcon name="schedule" className="text-sm" />
               </div>
               <div>
+<<<<<<< Updated upstream
                 <p className="text-slate-500 uppercase tracking-widest text-[9px] font-bold">Business Hours</p>
+=======
+                <p className="text-slate-500 uppercase tracking-widest text-[9px] font-bold">{t.footer.businessHours}</p>
+>>>>>>> Stashed changes
                 <p className="text-[#0B1F3A] dark:text-white mt-0.5">{t.contact.hoursVal}</p>
               </div>
             </div>
@@ -1537,7 +1748,11 @@ export const HomeView: React.FC = () => {
 
           {/* Bottom copyright line */}
           <div className="pt-8 text-center text-xs text-slate-500 font-bold">
+<<<<<<< Updated upstream
             <p>© {new Date().getFullYear()} Hamrah Tech. All rights reserved.</p>
+=======
+            <p>{t.footer.copyright}</p>
+>>>>>>> Stashed changes
           </div>
 
         </div>
