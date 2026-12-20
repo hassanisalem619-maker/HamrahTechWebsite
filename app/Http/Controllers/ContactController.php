@@ -31,7 +31,7 @@ class ContactController extends Controller
         if (is_string($recipient) && filter_var($recipient, FILTER_VALIDATE_EMAIL)) {
             try {
                 Mail::raw(
-                    "New contact request from {$validated['name']} ({$validated['email']})\\n\\n{$validated['message']}\\n\\nNewsletter subscription: ".(($validated['newsletter'] ?? false) ? 'Yes' : 'No'),
+                    "New contact request from {$validated['name']} ({$validated['email']})\n\n{$validated['message']}\n\nNewsletter subscription: ".(($validated['newsletter'] ?? false) ? 'Yes' : 'No'),
                     function ($mail) use ($recipient, $validated) {
                         $mail->to($recipient)
                             ->replyTo($validated['email'], $validated['name'])
