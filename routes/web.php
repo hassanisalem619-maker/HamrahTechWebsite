@@ -17,9 +17,7 @@ use App\Http\Controllers\NotificationController;
 // Home Route
 // ========================================
 
-Route::get('/', function () {
-    return redirect()->route('login');
-});
+Route::view('/', 'welcome')->name('home');
 
 // ========================================
 // Language Switch Route
@@ -54,13 +52,13 @@ Route::post('/language', function (Request $request) {
 
 Route::middleware('guest')->group(function () {
 
-    Route::get('/register', [AuthController::class, 'showRegister'])
+    Route::get('/register', fn () => view('welcome'))
         ->name('register');
 
     Route::post('/register', [AuthController::class, 'register'])
         ->name('register.store');
 
-    Route::get('/login', [AuthController::class, 'showLogin'])
+    Route::get('/login', fn () => view('welcome'))
         ->name('login');
 
     Route::post('/login', [AuthController::class, 'login'])
@@ -249,3 +247,7 @@ Route::get('/developers', [DeveloperDirectoryController::class, 'index'])
 Route::get('/developers/{user}', [DeveloperProfileController::class, 'show'])
     ->whereNumber('user')
     ->name('developers.show');
+
+
+// React frontend fallback: let React Router handle public website routes.
+Route::get('/{any}', fn () => view('welcome'))->where('any', '.*');

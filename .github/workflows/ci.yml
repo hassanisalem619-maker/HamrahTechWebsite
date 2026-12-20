@@ -2,7 +2,7 @@ name: Backend CI
 
 on:
   push:
-    branches: [salem]
+    branches: [main, salem]
   pull_request:
     branches: [salem]
 
