@@ -1,3 +1,9 @@
+<<<<<<< Updated upstream
+=======
+import translationsData from './translations.json';
+import pageContentData from './page-content.json';
+
+>>>>>>> Stashed changes
 export type Language = 'en' | 'prs' | 'pus';
 
 export interface TranslationSchema {
@@ -134,6 +140,12 @@ export interface TranslationSchema {
     rating: string;
     reviewsCount: string;
     writeReview: string;
+<<<<<<< Updated upstream
+=======
+    verifiedLabel: string;
+    verifiedUser: string;
+    readMore: string;
+>>>>>>> Stashed changes
     r1Name: string;
     r1Text: string;
     r1Time: string;
@@ -166,6 +178,12 @@ export interface TranslationSchema {
     messagePlaceholder: string;
     subscribeNews: string;
     submitNow: string;
+<<<<<<< Updated upstream
+=======
+    submissionSuccess: string;
+    ctaTitle: string;
+    ctaButton: string;
+>>>>>>> Stashed changes
     q1: string;
     a1: string;
     q2: string;
@@ -185,9 +203,18 @@ export interface TranslationSchema {
   };
   footer: {
     bio: string;
+<<<<<<< Updated upstream
     quickLinks: string;
     allPages: string;
     socialMedia: string;
+=======
+    ratingBadge: string;
+    quickLinks: string;
+    allPages: string;
+    socialMedia: string;
+    privacyPolicy: string;
+    termsOfService: string;
+>>>>>>> Stashed changes
     officeAddress: string;
     officeVal: string;
     support247: string;
@@ -232,6 +259,11 @@ export interface TranslationSchema {
     submitRequest: string;
     trustBadge1: string;
     trustBadge2: string;
+<<<<<<< Updated upstream
+=======
+    submissionSuccess: string;
+    submissionError: string;
+>>>>>>> Stashed changes
   };
   aboutUs: {
     badge: string;
@@ -245,10 +277,21 @@ export interface TranslationSchema {
     recognitionBadge: string;
     recognitionTitle: string;
     recognitionDesc: string;
+<<<<<<< Updated upstream
+=======
+    recognitionStatOneValue: string;
+    recognitionStatOneSuffix: string;
+    recognitionStatOneLabel: string;
+    recognitionStatTwoValue: string;
+    recognitionStatTwoLabel: string;
+    recognitionStatThreeValue: string;
+    recognitionStatThreeLabel: string;
+>>>>>>> Stashed changes
     servicesBadge: string;
     servicesTitle: string;
     servicesDesc: string;
   };
+<<<<<<< Updated upstream
 }
 
 export const translations: Record<Language, TranslationSchema> = {
@@ -1068,3 +1111,14 @@ export const translations: Record<Language, TranslationSchema> = {
     },
   },
 };
+=======
+  servicesPage: typeof pageContentData.en.servicesPage;
+  galleryPage: typeof pageContentData.en.galleryPage;
+}
+
+export const translations = {
+  en: { ...translationsData.en, ...pageContentData.en },
+  prs: { ...translationsData.prs, ...pageContentData.prs },
+  pus: { ...translationsData.pus, ...pageContentData.pus },
+} as Record<Language, TranslationSchema>;
+>>>>>>> Stashed changes

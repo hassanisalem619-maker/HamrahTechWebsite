@@ -1,5 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useApp } from '../context/AppContext';
+<<<<<<< Updated upstream
+=======
+import { publicContentApi } from '../API';
+import { SiteImage } from '../components/SiteImage';
+>>>>>>> Stashed changes
 import { motion, AnimatePresence } from 'motion/react';
 import { ScrollReveal } from '../components/ScrollReveal';
 import { Footer } from '../components/Footer';
@@ -12,6 +17,7 @@ const formatLocalizedDigits = (text: string, lang: string) => {
   return text.replace(/\d/g, (x) => digits[parseInt(x)]);
 };
 
+<<<<<<< Updated upstream
 const localizedContent = {
   en: {
     metaTitle: "Contact Us | Hamrah Tech",
@@ -221,11 +227,19 @@ const localizedContent = {
 
 export const ContactView: React.FC = () => {
   const { language, isRtl } = useApp();
+=======
+
+
+export const ContactView: React.FC = () => {
+  const { language, isRtl, pageContent, t } = useApp();
+  const contactContent = pageContent.contact;
+>>>>>>> Stashed changes
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const panelRef = useRef<HTMLDivElement>(null);
 
+<<<<<<< Updated upstream
   const [leadForm, setLeadForm] = useState({ fullName: '', email: '', message: '', newsletter: true });
   const [leadSubmitted, setLeadSubmitted] = useState(false);
 
@@ -233,6 +247,54 @@ export const ContactView: React.FC = () => {
     const currentMeta = localizedContent[language] || localizedContent.en;
     document.title = currentMeta.metaTitle;
   }, [language]);
+=======
+  const [leadForm, setLeadForm] = useState({ fullName: '', email: '', message: '', newsletter: false });
+  const [leadSubmitted, setLeadSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submissionError, setSubmissionError] = useState<string | null>(null);
+
+  const faqItems = [
+    { id: '01', q: t.faqs.q1, a: t.faqs.a1 },
+    { id: '02', q: t.faqs.q2, a: t.faqs.a2 },
+    { id: '03', q: t.faqs.q3, a: t.faqs.a3 },
+    { id: '04', q: t.faqs.q4, a: t.faqs.a4 },
+    { id: '05', q: t.faqs.q5, a: t.faqs.a5 },
+    { id: '06', q: t.faqs.q6, a: t.faqs.a6 },
+    { id: '07', q: t.faqs.q7, a: t.faqs.a7 },
+    { id: '08', q: t.faqs.q8, a: t.faqs.a8 },
+  ].map((item) => ({
+    ...item,
+    q: item.q.replace(/^[0-9۰-۹]+\.\s*/, ''),
+  }));
+  const currentT = {
+    metaTitle: `${t.contact.title} | Hamrah Tech`,
+    eyebrow: t.contact.badge,
+    titleH1: t.contact.title,
+    statusLive: t.contact.cardGuarantee,
+    responseBadge: t.faqs.formResponseTime,
+    formTitle: t.contact.cardTitle,
+    fieldName: t.contact.fullNamePlaceholder,
+    fieldEmail: t.contact.emailPlaceholder,
+    fieldMessage: t.contact.messagePlaceholder,
+    subscribeNews: t.faqs.subscribeNews,
+    submitNow: t.contact.submitRequest,
+    successMsg: t.contact.submissionSuccess,
+    col1Title: t.contact.addressLabel,
+    col1Val: t.contact.addressVal,
+    col2Title: t.contact.phoneLabel,
+    col2Phone: t.contact.phoneVal,
+    col2Mail: t.contact.emailVal,
+    col3Title: t.contact.hoursLabel,
+    col3Val: t.contact.hoursVal,
+    faqEyebrow: t.faqs.categoryTab,
+    faqTitle: t.faqs.title,
+    faqItems,
+  };
+
+  useEffect(() => {
+    document.title = currentT.metaTitle;
+  }, [currentT.metaTitle]);
+>>>>>>> Stashed changes
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!panelRef.current) return;
@@ -243,6 +305,7 @@ export const ContactView: React.FC = () => {
     });
   };
 
+<<<<<<< Updated upstream
   const handleLeadSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setLeadSubmitted(true);
@@ -254,6 +317,32 @@ export const ContactView: React.FC = () => {
 
   const currentT = localizedContent[language] || localizedContent.en;
 
+=======
+  const handleLeadSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    setSubmissionError(null);
+    try {
+      await publicContentApi.submitContact({
+        name: leadForm.fullName,
+        email: leadForm.email,
+        message: leadForm.message,
+        subscribe_newsletter: leadForm.newsletter,
+      });
+      setLeadSubmitted(true);
+      setTimeout(() => {
+        setLeadSubmitted(false);
+        setLeadForm({ fullName: '', email: '', message: '', newsletter: false });
+      }, 4500);
+    } catch (error) {
+      console.error('Unable to submit the contact form to the backend.', error);
+      setSubmissionError(t.contact.submissionError);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+>>>>>>> Stashed changes
   return (
     <div className="flex flex-col w-full min-h-screen bg-[#F8F9FF] dark:bg-[#0B1F3A] text-[#44474E] dark:text-[#9CA3AF] selection:bg-[#00F5D4] selection:text-[#0B1F3A] transition-colors duration-300 pt-20">
       
@@ -273,8 +362,19 @@ export const ContactView: React.FC = () => {
                   <span className="text-xs font-black uppercase tracking-widest text-[#0B1F3A] dark:text-[#00F5D4]">{currentT.eyebrow}</span>
                 </div>
                 <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-[56px] font-black text-[#0B1F3A] dark:text-white tracking-tight leading-[1.1]">
+<<<<<<< Updated upstream
                   {currentT.titleH1}
                 </h1>
+=======
+                  {language === 'en' ? contactContent?.title || currentT.titleH1 : currentT.titleH1}
+                </h1>
+                {(language === 'en' ? contactContent?.description : t.contact.subtitle) && (
+                  <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">
+                    {language === 'en' ? contactContent?.description : t.contact.subtitle}
+                  </p>
+                )}
+                {contactContent?.imageUrl && <SiteImage src={contactContent.imageUrl} alt={contactContent.title} className="h-36 w-full max-w-sm rounded-2xl object-cover shadow-xl" />}
+>>>>>>> Stashed changes
               </div>
 
               <div className="self-start lg:self-center shrink-0">
@@ -430,11 +530,22 @@ export const ContactView: React.FC = () => {
                       </label>
                     </div>
 
+<<<<<<< Updated upstream
                     <button
                       type="submit"
                       className="w-full py-4 px-6 bg-[#0B1F3A] dark:bg-[#00F5D4] hover:bg-[#172B52] dark:hover:bg-[#00F5D4] text-white dark:text-[#0B1F3A] active:scale-[0.98] rounded-full transition-all duration-300 font-extrabold text-sm flex items-center justify-between group cursor-pointer shadow-xl"
                     >
                       <span className="font-black uppercase tracking-wider">{currentT.submitNow}</span>
+=======
+                    {submissionError && <p role="alert" className="text-sm text-red-600 dark:text-red-300">{submissionError}</p>}
+
+                    <button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="w-full py-4 px-6 bg-[#0B1F3A] dark:bg-[#00F5D4] hover:bg-[#172B52] dark:hover:bg-[#00F5D4] text-white dark:text-[#0B1F3A] active:scale-[0.98] rounded-full transition-all duration-300 font-extrabold text-sm flex items-center justify-between group cursor-pointer shadow-xl"
+                    >
+                      <span className="font-black uppercase tracking-wider">{isSubmitting ? t.contact.submitRequest : currentT.submitNow}</span>
+>>>>>>> Stashed changes
                       <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:translate-x-1.5 dir-rtl:group-hover:-translate-x-1.5 shadow-md">
                         <SiteIcon name={isRtl ? 'arrow_back' : 'arrow_forward'} className="text-white dark:text-[#0B1F3A] text-sm font-black" />
                       </div>

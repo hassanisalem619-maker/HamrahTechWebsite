@@ -1,0 +1,983 @@
+{
+  "en": {
+    "servicesPage": {
+      "ourServices": "Our Services",
+      "introTitle": "Optimize and transform your business",
+      "consultationBtn": "Get a Free Consultation",
+      "readMore": "Book Consultation",
+      "viewAllBtn": "View All Articles",
+      "tagline": "Hamrah Tech Core",
+      "servicesList": [
+        {
+          "id": "brand",
+          "number": "01",
+          "name": "Brand Identity & Graphics",
+          "boldPhrase": "Your brand is your handshake with the market.",
+          "desc": "We design cohesive visual ecosystems that tell your story instantly. From minimalist logos to rich brand identity systems, we create a presence that commands attention and inspires trust across all channels.",
+          "tags": [
+            "Logo Design",
+            "Typography & Colors",
+            "Social Media Templates",
+            "Brand Guidelines",
+            "Collateral Graphics"
+          ]
+        },
+        {
+          "id": "web",
+          "number": "02",
+          "name": "Website Design & Development",
+          "boldPhrase": "A sub-second website is your ultimate salesperson.",
+          "desc": "We build lightning-fast, responsive web experiences tailored for maximum conversion. Utilizing modern architectures, clean code, and interactive visual design, we ensure your site is secure, stunning, and scalable.",
+          "tags": [
+            "React / Next.js",
+            "UI/UX Prototyping",
+            "Sub-second Speeds",
+            "SEO-ready Architecture",
+            "Admin Dashboards"
+          ]
+        },
+        {
+          "id": "seo",
+          "number": "03",
+          "name": "Search Engine Optimization (SEO)",
+          "boldPhrase": "Be found exactly when your customers are looking.",
+          "desc": "Dominate search engine rankings with our data-driven SEO strategy. We optimize everything from deep technical core web vitals and structured schemas to high-intent localized search campaigns that drive organic leads.",
+          "tags": [
+            "Technical SEO Audit",
+            "Keyword Research",
+            "On-Page Optimization",
+            "JSON-LD & Schema",
+            "Local Maps Ranking"
+          ]
+        },
+        {
+          "id": "ads",
+          "number": "04",
+          "name": "Google & Meta Advertising",
+          "boldPhrase": "Turn advertising budgets into predictable revenue pipelines.",
+          "desc": "We design, deploy, and manage high-ROI advertising campaigns on Google and Meta platforms. By utilizing laser-focused audience targeting, persistent copy testing, and conversion tracking, we maximize your sales pipeline.",
+          "tags": [
+            "PPC Strategy",
+            "Retargeting Funnels",
+            "Meta Pixel & API",
+            "Copywriting & Creatives",
+            "ROI Reports"
+          ]
+        },
+        {
+          "id": "social",
+          "number": "05",
+          "name": "Social Media Management",
+          "boldPhrase": "Build an active community around your brand.",
+          "desc": "Engage your audience where they spend their time. We curate, schedule, and optimize strategic content schedules that foster community growth, boost brand loyalty, and turn followers into advocates.",
+          "tags": [
+            "Content Curation",
+            "Community Engagement",
+            "Platform Optimization",
+            "Growth Audits",
+            "Social Analytics"
+          ]
+        },
+        {
+          "id": "production",
+          "number": "06",
+          "name": "Content & Video Production",
+          "boldPhrase": "High-fidelity visual media drives conversion.",
+          "desc": "Tell your brand's story through stunning video, crisp graphics, and engaging copy. We produce cinematic videos, high-impact marketing creatives, and educational assets that capture interest and explain complex value propositions.",
+          "tags": [
+            "Cinematic Videography",
+            "Explainer Animations",
+            "Copywriting",
+            "Media Post-Production",
+            "Motion Graphics"
+          ]
+        }
+      ],
+      "stepsEyebrow": "Steps",
+      "stepsTitle": "3 easy steps to get started",
+      "stepsSubtitle": "Our three-step method blends strategy and creativity while keeping you in the loop.",
+      "steps": [
+        {
+          "step": 1,
+          "stepNum": "01.",
+          "phase": "Discovery & Strategy",
+          "duration": "3-5 days",
+          "subtitle": "Audit & Strategic Blueprint",
+          "desc": "We start by deep-diving into your goals, audience, and market challenges to construct a high-ROI roadmap optimized for tangible growth."
+        },
+        {
+          "step": 2,
+          "stepNum": "02.",
+          "phase": "Design & Prototype",
+          "duration": "1 week",
+          "subtitle": "Design & Architecture",
+          "desc": "Our team crafts modern, user-friendly interface designs (UI/UX) and scalable technical blueprints that reflect your distinct brand identity."
+        },
+        {
+          "step": 3,
+          "stepNum": "03.",
+          "phase": "Launch & Support",
+          "duration": "4-7 days",
+          "subtitle": "Launch & Optimization",
+          "desc": "After deployment, we stay by your side with performance monitoring, immediate updates, and continuous localized conversion rate optimization."
+        }
+      ],
+      "portfolioEyebrow": "Portfolio",
+      "portfolioTitle": "Proof of our capabilities",
+      "portfolioDesc": "Explore real-world B2B case studies and marketing campaigns that have delivered scalable revenue, speed, and design leadership.",
+      "portfolioCaseBtn": "Case Study",
+      "portfolioCases": [
+        {
+          "title": "FinVista Consulting",
+          "subtitle": "B2B SaaS Platform",
+          "img": "portfolio_mockup.jpg",
+          "badge": "B2B SaaS",
+          "watermark": "FV FINANCIAL",
+          "tags": [
+            "Fintech Design",
+            "React Portal",
+            "Secure Cloud API"
+          ]
+        },
+        {
+          "title": "Clock Fly Strategy",
+          "subtitle": "Marketing Campaign",
+          "img": "team_meeting.jpg",
+          "badge": "Lead Gen",
+          "watermark": "CLOCKFLY MEDIA",
+          "tags": [
+            "Multi-Channel Ads",
+            "Copywriting",
+            "High-ROI Funnels"
+          ]
+        },
+        {
+          "title": "Performance Ads",
+          "subtitle": "Email Marketing & Social",
+          "img": "insights_mockup.jpg",
+          "badge": "Social & Email",
+          "watermark": "PERFORMANCE INC.",
+          "tags": [
+            "Meta Pixel API",
+            "Retention Automation",
+            "A/B Testing"
+          ]
+        },
+        {
+          "title": "Apex Industrial",
+          "subtitle": "Enterprise Platform",
+          "img": "design_sketch.jpg",
+          "badge": "Web App",
+          "watermark": "APEX MFG",
+          "tags": [
+            "Next.js App",
+            "Multilingual Structure",
+            "Analytics Integration"
+          ]
+        }
+      ],
+      "insightsEyebrow": "Insights",
+      "insightsTitle": "Here's what we've been up to",
+      "insightsList": [
+        {
+          "category": "Strategy",
+          "date": "March 15, 2026",
+          "title": "Hamrah Tech Wins \"Top Creative & Tech Agency\" Award",
+          "excerpt": "Recognized for exceptional engineering, multilingual capabilities, and high-performance digital results across regions.",
+          "img": "team_meeting.jpg"
+        },
+        {
+          "category": "Engineering",
+          "date": "Feb 28, 2026",
+          "title": "Hamrah Tech Launches 10+ Enterprise E-Commerce Portals",
+          "excerpt": "Deploying secure, sub-second web platforms integrating multi-currency checkout, robust inventories, and local trust features.",
+          "img": "design_sketch.jpg"
+        },
+        {
+          "category": "Industry Future",
+          "date": "Jan 12, 2026",
+          "title": "The Future of Multilingual Digital Strategy in 2026",
+          "excerpt": "Why regionalized experiences, optimized page-speed, and ultra-localized target funnels are essential for market penetration.",
+          "img": "insights_mockup.jpg"
+        }
+      ]
+    },
+    "galleryPage": {
+      "badge": "Showcase & Products",
+      "title": "Explore Our Products & Client Masterpieces",
+      "subtitle": "Discover high-performance SaaS portals, e-commerce platforms, cutting-edge UI/UX designs, and growth-driven marketing products engineered by Hamrah Tech.",
+      "searchPlaceholder": "Search products, platforms, or case studies...",
+      "categories": [
+        {
+          "id": "all",
+          "label": "All Products"
+        },
+        {
+          "id": "saas",
+          "label": "SaaS Platforms"
+        },
+        {
+          "id": "ecommerce",
+          "label": "E-Commerce & Web"
+        },
+        {
+          "id": "mobile",
+          "label": "Mobile UI & Apps"
+        },
+        {
+          "id": "branding",
+          "label": "Brand & Graphics"
+        }
+      ],
+      "products": [
+        {
+          "id": 1,
+          "title": "FinVista Enterprise SaaS Portal",
+          "category": "saas",
+          "badge": "Featured SaaS",
+          "subtitle": "Cloud Financial Analytics",
+          "desc": "A lightning-fast financial intelligence SaaS platform built with React, Tailwind CSS, and secure real-time API integrations.",
+          "img": "portfolio_mockup.jpg",
+          "tags": [
+            "React SPA",
+            "Cloud API",
+            "Real-time Charts",
+            "Secure Auth"
+          ]
+        },
+        {
+          "id": 2,
+          "title": "Clock Fly Strategy Campaign",
+          "category": "ecommerce",
+          "badge": "Marketing Suite",
+          "subtitle": "High-ROI Growth Engine",
+          "desc": "Multi-channel advertising campaign dashboard and lead-generation funnel optimized for maximum conversion velocity.",
+          "img": "team_meeting.jpg",
+          "tags": [
+            "Meta Ads API",
+            "Funnel Builder",
+            "Analytics Dashboard",
+            "A/B Testing"
+          ]
+        },
+        {
+          "id": 3,
+          "title": "Apex Industrial E-Commerce",
+          "category": "ecommerce",
+          "badge": "Enterprise Web",
+          "subtitle": "Multilingual Storefront",
+          "desc": "Enterprise-grade e-commerce platform featuring lightning-fast catalog search, multi-currency checkout, and instant inventory sync.",
+          "img": "insights_mockup.jpg",
+          "tags": [
+            "Next.js",
+            "Multilingual",
+            "Fast Checkout",
+            "Inventory Sync"
+          ]
+        },
+        {
+          "id": 4,
+          "title": "Nexus Mobile Banking UI/UX",
+          "category": "mobile",
+          "badge": "Mobile UI Kit",
+          "subtitle": "Fintech App Interface",
+          "desc": "Sleek, secure, and intuitive mobile banking user interface designed for frictionless transactions and high user retention.",
+          "img": "design_sketch.jpg",
+          "tags": [
+            "Figma Design",
+            "Mobile UX",
+            "Dark Mode",
+            "Design System"
+          ]
+        },
+        {
+          "id": 5,
+          "title": "Hamrah Core Brand Ecosystem",
+          "category": "branding",
+          "badge": "Brand Identity",
+          "subtitle": "Visual Design System",
+          "desc": "Comprehensive brand guidelines, custom 3D line-art icons, typography systems, and high-impact social media templates.",
+          "img": "founder.jpg",
+          "tags": [
+            "Logo & Icons",
+            "Brand Guide",
+            "Typography",
+            "Social Kit"
+          ]
+        },
+        {
+          "id": 6,
+          "title": "OmniSearch AI Data Engine",
+          "category": "saas",
+          "badge": "AI Product",
+          "subtitle": "Smart Search & Retrieval",
+          "desc": "Advanced AI-powered search and document retrieval tool providing sub-second semantic answers for enterprise teams.",
+          "img": "tech_lead.jpg",
+          "tags": [
+            "AI Integration",
+            "Vector Search",
+            "Enterprise",
+            "High Speed"
+          ]
+        }
+      ],
+      "ctaTitle": "Ready to build your custom product?",
+      "ctaDesc": "Let's turn your visionary concept into an exceptional digital product that dominates your market.",
+      "ctaBtn": "Start Your Project Now"
+    }
+  },
+  "prs": {
+    "servicesPage": {
+      "ourServices": "خدمات ما",
+      "introTitle": "بهینه‌سازی و متحول کردن کسب‌وکار شما",
+      "consultationBtn": "دریافت مشاوره رایگان",
+      "readMore": "رزرو مشاوره",
+      "viewAllBtn": "مشاهده همه مقالات",
+      "tagline": "هسته خدمات همراه تک",
+      "servicesList": [
+        {
+          "id": "brand",
+          "number": "۰۱",
+          "name": "هویت برند و گرافیک اختصاصی",
+          "boldPhrase": "برند شما، دست‌دادن و اولین تأثیر شما بر بازار است.",
+          "desc": "ما اکوسیستم‌های بصری یکپارچه‌ای طراحی می‌کنیم که داستان شما را در یک نگاه بازگو می‌کنند. از لوگوهای مینیمال تا سیستم‌های هویت برند جامع، حضوری پرقدرت و اعتمادساز در تمامی کانال‌ها ایجاد می‌کنیم.",
+          "tags": [
+            "طراحی لوگو",
+            "رنگ‌بندی و تایپوگرافی",
+            "قالب‌های شبکه‌های اجتماعی",
+            "دفترچه برند (Guidelines)",
+            "گرافیک تبلیغاتی"
+          ]
+        },
+        {
+          "id": "web",
+          "number": "۰۲",
+          "name": "طراحی و توسعه وب‌سایت مدرن",
+          "boldPhrase": "یک وب‌سایت با سرعت زیر یک ثانیه، برترین فروشنده شماست.",
+          "desc": "ما وب‌سایت‌های فوق‌العاده سریع، واکنش‌گرا و بهینه‌سازی شده برای حداکثر جذب مشتری می‌سازیم. با معماری‌های مدرن، کدهای تمیز و طراحی تعاملی، مقیاس‌پذیری و امنیت را تضمین می‌کنیم.",
+          "tags": [
+            "React / Next.js",
+            "طراحی نمونه اولیه UI/UX",
+            "سرعت بارگذاری فوق‌سریع",
+            "سئوی ساختاری",
+            "پنل‌های مدیریت پیشرفته"
+          ]
+        },
+        {
+          "id": "seo",
+          "number": "۰۳",
+          "name": "بهینه‌سازی موتورهای جستجو (SEO)",
+          "boldPhrase": "دقیقاً در همان لحظه‌ای که مشتریان به شما نیاز دارند، دیده شوید.",
+          "desc": "با استراتژی سئوی داده‌محور ما، در صدر نتایج گوگل قرار بگیرید. از بهینه‌سازی کامل هسته حیاتی وب (Core Web Vitals) تا کدهای ساختاریافته نشانه گذاری (Schema) و سئوی محلی قدرتمند.",
+          "tags": [
+            "آنالیز فنی سئو",
+            "تحقیق کلمات کلیدی هدف",
+            "بهینه‌سازی داخلی سایت",
+            "ساختارهای Schema",
+            "رتبه‌بندی نقشه گوگل"
+          ]
+        },
+        {
+          "id": "ads",
+          "number": "۰۴",
+          "name": "تبلیغات گوگل و متا (فیسبوک/اینستاگرام)",
+          "boldPhrase": "بودجه‌های تبلیغاتی را به درآمدهای پیش‌بینی‌پذیر تبدیل کنید.",
+          "desc": "کمپین‌های تبلیغاتی با نرخ بازگشت سرمایه (ROI) بالا طراحی و مدیریت می‌کنیم. با مخاطب‌یابی فوق‌العاده دقیق، تست مداوم محتوا و سیستم‌های پایش پیشرفته، جریان ورود مشتری را تضمین می‌کنیم.",
+          "tags": [
+            "استراتژی PPC گوگل",
+            "قیف‌های بازاریابی مجدد",
+            "تنظیم پیکسل و API متا",
+            "کپی‌رایتینگ خلاقانه",
+            "گزارش‌های دقیق ROI"
+          ]
+        },
+        {
+          "id": "social",
+          "number": "۰۵",
+          "name": "مدیریت شبکه‌های اجتماعی",
+          "boldPhrase": "یک جامعه پویا و وفادار پیرامون برند خود بسازید.",
+          "desc": "مخاطبانتان را در جایی که زمانشان را سپری می‌کنند جذب کنید. ما محتواهای استراتژیک تولید، زمان‌بندی و بهینه‌سازی می‌کنیم تا وفاداری مشتریان افزایش یافته و دنبال‌کنندگان به سفیران برند شما تبدیل شوند.",
+          "tags": [
+            "تولید محتوای استراتژیک",
+            "تعامل با مخاطبان",
+            "بهینه‌سازی پروفایل‌ها",
+            "آنالیز روند رشد",
+            "تحلیل و بررسی آمار"
+          ]
+        },
+        {
+          "id": "production",
+          "number": "۰۶",
+          "name": "تولید محتوا و ساخت تیزرهای ویدئویی",
+          "boldPhrase": "رسانه‌های بصری باکیفیت، موتور محرک فروش هستند.",
+          "desc": "داستان برند خود را با ویدئوهای خلاقانه و تیزرهای دیدنی تعریف کنید. ما ویدئوهای معرفی محصول، انیمیشن‌های آموزشی و کپی‌رایتینگ‌های تأثیرگذاری می‌سازیم که توجه بازار را به سرعت جلب می‌کند.",
+          "tags": [
+            "فیلم‌برداری و سناریونویسی",
+            "موشن گرافیک و انیمیشن",
+            "کپی‌رایتینگ متنی",
+            "تدوین حرفه‌ای رسانه",
+            "تیزرهای کوتاه خلاقانه"
+          ]
+        }
+      ],
+      "stepsEyebrow": "مراحل کار",
+      "stepsTitle": "۳ گام ساده برای شروع همکاری",
+      "stepsSubtitle": "روش سه مرحله‌ای ما ترکیب استراتژی و خلاقیت را با شفافیت کامل ارائه می‌دهد.",
+      "steps": [
+        {
+          "step": 1,
+          "stepNum": "۰۱.",
+          "phase": "تحلیل و استراتژی",
+          "duration": "۳ تا ۵ روز",
+          "subtitle": "آنالیز دقیق و تدوین نقشه راه",
+          "desc": "کار خود را با شناخت دقیق اهداف، مخاطبان هدف و چالش‌های بازار شما آغاز می‌کنیم تا نقشه راه رشد با بازگشت سرمایه فوق‌العاده بسازیم."
+        },
+        {
+          "step": 2,
+          "stepNum": "۰۲.",
+          "phase": "طراحی و توسعه نمونه",
+          "duration": "۱ هفته",
+          "subtitle": "طراحی رابط کاربری و معماری فنی",
+          "desc": "تیم ما رابط‌های کاربری (UI/UX) مدرن و کاربرپسند را به همراه معماری‌های نرم‌افزاری مقیاس‌پذیر، متناسب با هویت برند شما خلق می‌کند."
+        },
+        {
+          "step": 3,
+          "stepNum": "۰۳.",
+          "phase": "راه‌اندازی و پشتیبانی",
+          "duration": "۴ تا ۷ روز",
+          "subtitle": "راه‌اندازی و بهینه‌سازی مستمر",
+          "desc": "پس از انتشار، ما با پایش مداوم کارایی، ارائه آپدیت‌ها و بهینه‌سازی مستمر نرخ تبدیل در کنار شما می‌مانیم."
+        }
+      ],
+      "portfolioEyebrow": "نمونه کارها",
+      "portfolioTitle": "مدرکی بر توانمندی‌های ما",
+      "portfolioDesc": "کیس‌استدی‌های واقعی B2B و کمپین‌های بازاریابی پربازده که رشد بالا، سرعت و طراحی متمایز را به ارمغان آورده‌اند.",
+      "portfolioCaseBtn": "مطالعه مورد",
+      "portfolioCases": [
+        {
+          "title": "FinVista Consulting",
+          "subtitle": "پلتفرم اختصاصی B2B SaaS",
+          "img": "portfolio_mockup.jpg",
+          "badge": "B2B SaaS",
+          "watermark": "FV FINANCIAL",
+          "tags": [
+            "طراحی فین‌تک",
+            "پورتال فرانت‌اند React",
+            "API ابری ایمن"
+          ]
+        },
+        {
+          "title": "Clock Fly Strategy",
+          "subtitle": "کمپین مارکتینگ همه‌جانبه",
+          "img": "team_meeting.jpg",
+          "badge": "جذب لید",
+          "watermark": "CLOCKFLY MEDIA",
+          "tags": [
+            "تبلیغات چندکاناله",
+            "کپی‌رایتینگ تبلیغاتی",
+            "قیف‌های با تبدیل بالا"
+          ]
+        },
+        {
+          "title": "Performance Ads",
+          "subtitle": "بازاریابی ایمیلی و شبکه‌های اجتماعی",
+          "img": "insights_mockup.jpg",
+          "badge": "ایمیل و شبکه‌های اجتماعی",
+          "watermark": "PERFORMANCE INC.",
+          "tags": [
+            "Meta Pixel API",
+            "اتوماسیون نگه‌داشت مشتری",
+            "تست‌های A/B"
+          ]
+        },
+        {
+          "title": "Apex Industrial",
+          "subtitle": "پلتفرم وب سازمانی",
+          "img": "design_sketch.jpg",
+          "badge": "اپلیکیشن وب",
+          "watermark": "APEX MFG",
+          "tags": [
+            "اپلیکیشن Next.js",
+            "ساختار چندزبانه",
+            "یکپارچه‌سازی تحلیلگر"
+          ]
+        }
+      ],
+      "insightsEyebrow": "آخرین تحلیل‌ها",
+      "insightsTitle": "خبرهایی از همراه تک",
+      "insightsList": [
+        {
+          "category": "استراتژی",
+          "date": "۲۵ اسفند ۱۴۰۴",
+          "title": "کسب جایزه «برترین آژانس خلاق و فناوری» توسط همراه تک",
+          "excerpt": "تقدیر شده به خاطر مهندسی استثنایی نرم‌افزار، پشتیبانی روان از چند زبان و نتایج دیجیتال درخشان.",
+          "img": "team_meeting.jpg"
+        },
+        {
+          "category": "مهندسی",
+          "date": "۱۰ اسفند ۱۴۰۴",
+          "title": "راه‌اندازی بیش از ۱۰ پورتال فروشگاهی سازمانی بزرگ",
+          "excerpt": "توسعه و انتشار سیستم‌های فروش ایمن و فوق‌العاده سریع با مدیریت موجودی پیشرفته و ویژگی‌های بومی اعتمادساز.",
+          "img": "design_sketch.jpg"
+        },
+        {
+          "category": "آینده صنعت",
+          "date": "۲۲ دی ۱۴۰۴",
+          "title": "آینده استراتژی‌های دیجیتال چندزبانه در سال ۲۰۲۶",
+          "excerpt": "چرا وب‌سایت‌های چندزبانه به همراه سرعت لود زیر یک ثانیه برای نفوذ به بازارهای منطقه‌ای حیاتی هستند.",
+          "img": "insights_mockup.jpg"
+        }
+      ]
+    },
+    "galleryPage": {
+      "badge": "گالری محصولات و نمونه‌ها",
+      "title": "کاوش محصولات و شاهکارهای دیجیتال همراه تک",
+      "subtitle": "پورتال‌های پیشرفته SaaS، پلتفرم‌های فروشگاهی، طراحی‌های UI/UX نوآورانه و محصولات بازاریابی رشد-محور مهندسی شده توسط همراه تک را کشف کنید.",
+      "searchPlaceholder": "جستجوی محصولات، پلتفرم‌ها یا کیس‌استدی‌ها...",
+      "categories": [
+        {
+          "id": "all",
+          "label": "همه محصولات"
+        },
+        {
+          "id": "saas",
+          "label": "پلتفرم‌های SaaS"
+        },
+        {
+          "id": "ecommerce",
+          "label": "فروشگاهی و وب"
+        },
+        {
+          "id": "mobile",
+          "label": "رابط موبایل"
+        },
+        {
+          "id": "branding",
+          "label": "هویت برند"
+        }
+      ],
+      "products": [
+        {
+          "id": 1,
+          "title": "پورتال سازمانی FinVista SaaS",
+          "category": "saas",
+          "badge": "سائس ویژه",
+          "subtitle": "تحلیل مالی ابری",
+          "desc": "یک پلتفرم هوش مالی فوق‌العاده سریع ساخته شده با React، Tailwind CSS و اتصالات امن API لحظه‌ای.",
+          "img": "portfolio_mockup.jpg",
+          "tags": [
+            "React SPA",
+            "API ابری",
+            "نمودارهای زنده",
+            "احراز هویت امن"
+          ]
+        },
+        {
+          "id": 2,
+          "title": "کمپین استراتژیک Clock Fly",
+          "category": "ecommerce",
+          "badge": "سیستم مارکتینگ",
+          "subtitle": "موتور رشد با بازگشت سرمایه بالا",
+          "desc": "داشبورد کمپین تبلیغاتی چندکاناله و قیف جذب لید بهینه‌سازی شده برای حداکثر سرعت تبدیل.",
+          "img": "team_meeting.jpg",
+          "tags": [
+            "Meta Ads API",
+            "قیف فروش",
+            "داشبورد تحلیلی",
+            "تست A/B"
+          ]
+        },
+        {
+          "id": 3,
+          "title": "فروشگاه صنعتی Apex",
+          "category": "ecommerce",
+          "badge": "وب سازمانی",
+          "subtitle": "فروشگاه چندزبانه",
+          "desc": "پلتفرم فروشگاهی سطح سازمانی با جستجوی سریع کاتالوگ، پرداخت چند ارزی و همگام‌سازی لحظه‌ای انبار.",
+          "img": "insights_mockup.jpg",
+          "tags": [
+            "Next.js",
+            "چندزبانه",
+            "پرداخت سریع",
+            "همگام‌سازی انبار"
+          ]
+        },
+        {
+          "id": 4,
+          "title": "رابط کاربری بانکداری موبایلی Nexus",
+          "category": "mobile",
+          "badge": "کیئت رابط موبایل",
+          "subtitle": "رابط اپلیکیشن فین‌تک",
+          "desc": "رابط کاربری بانکداری موبایلی شیک، امن و بصری طراحی شده برای تراکنش‌های بدون اصطکاک.",
+          "img": "design_sketch.jpg",
+          "tags": [
+            "طراحی فیگما",
+            "UX موبایل",
+            "حالت تاریک",
+            "سیستم دیزاین"
+          ]
+        },
+        {
+          "id": 5,
+          "title": "اکوسیستم برند همراه",
+          "category": "branding",
+          "badge": "هویت برند",
+          "subtitle": "سیستم طراحی بصری",
+          "desc": "دستورالعمل‌های جامع برند، آیکون‌های خطی سه‌بعدی سفارشی، سیستم‌های تایپوگرافی و قالب‌های شبکه‌های اجتماعی.",
+          "img": "founder.jpg",
+          "tags": [
+            "لوگو و آیکون",
+            "راهنمای برند",
+            "تایپوگرافی",
+            "کیت اجتماعی"
+          ]
+        },
+        {
+          "id": 6,
+          "title": "موتور داده هوش مصنوعی OmniSearch",
+          "category": "saas",
+          "badge": "محصول هوش مصنوعی",
+          "subtitle": "جستجو و بازیابی هوشمند",
+          "desc": "ابزار جستجو و بازیابی اسناد پیشرفته مبتنی بر هوش مصنوعی با ارائه پاسخ‌های معنایی زیر یک ثانیه.",
+          "img": "tech_lead.jpg",
+          "tags": [
+            "هوش مصنوعی",
+            "جستجوی وکتور",
+            "سازمانی",
+            "سرعت بالا"
+          ]
+        }
+      ],
+      "ctaTitle": "آماده ساخت محصول سفارشی خود هستید؟",
+      "ctaDesc": "بیایید ایده رویایی شما را به یک محصول دیجیتال استثنایی تبدیل کنیم که بازار شما را تسخیر کند.",
+      "ctaBtn": "همین حالا پروژه خود را شروع کنید"
+    }
+  },
+  "pus": {
+    "servicesPage": {
+      "ourServices": "زموږ خدمتونه",
+      "introTitle": "ستاسو د سوداګرۍ غوره کول او بدلون",
+      "consultationBtn": "وړیا مشوره ترلاسه کړئ",
+      "readMore": "مشوره ترلاسه کړئ",
+      "viewAllBtn": "ټولې مقالې وګورئ",
+      "tagline": "د همراه تک بنسټیز خدمتونه",
+      "servicesList": [
+        {
+          "id": "brand",
+          "number": "۰۱",
+          "name": "برند پیژندنه او ځانګړی ګرافیک",
+          "boldPhrase": "ستاسو برانډ په بازار کې ستاسو د روغبړ او لومړۍ نښه ده.",
+          "desc": "موږ داسې لیدیز اکوسیستمونه ډیزاین کوو چې ستاسو کیسه سمدلاسه بیانوي. له ساده نښو نیولې د برانډ هراړخیز پیژندنې پورې، موږ یو داسې ځواکمن حضور رامینځته کوو چې په هر چینل کې اعتبار او باور زیاتوي.",
+          "tags": [
+            "لوګو ډیزاین",
+            "رنګونه او ټایپوګرافي",
+            "د ټولنیزو پاڼو قالبونه",
+            "د برانډ لارښود",
+            "اعلاناتي ګرافیک"
+          ]
+        },
+        {
+          "id": "web",
+          "number": "۰۲",
+          "name": "د ویب پاڼې ډیزاین او پراختیا",
+          "boldPhrase": "د یوې ثانیې لاندې سرعت لرونکې ویب پاڼه ستاسو ترټولو غوره پلورونکی دی.",
+          "desc": "موږ بې حده چټکې، د هر سکرین سره برابرې او د پلور ډیرولو لپاره جوړې شوې ویب پاڼې جوړوو. په مډرن جوړښت، پاک کوډ او تعاملي ډیزاین سره، موږ د پاڼې امنیت او راتلونکی پراختیا تضمین کوو.",
+          "tags": [
+            "React / Next.js",
+            "د UI/UX بڼه ډیزاین",
+            "بې حده چټک لودېدل",
+            "جوړښتي سئو",
+            "پرمختللي مدیریت پنلونه"
+          ]
+        },
+        {
+          "id": "seo",
+          "number": "۰۳",
+          "name": "د لټون انجن اصلاح کول (SEO)",
+          "boldPhrase": "دقیقاً په هغه وخت کې چې پیرودونکي تاسو ته اړتیا لري، ښکاره شئ.",
+          "desc": "زموږ په ډیټا سمبال سئو استراتیژۍ سره، د ګوګل د لټون په پایلو کې لومړی شئ. د تخنیکي جوړښت له اصلاح کولو نیولې د نښه کوونې کوډونو (Schema) او ځایی سئو پورې هرڅه تنظیموو.",
+          "tags": [
+            "د سئو تخنیکي ارزونه",
+            "د کلیدي کلمو څیړنه",
+            "د ویب پاڼې دننه سئو",
+            "د Schema جوړښتونه",
+            "د ګوګل نقشې درجه بندي"
+          ]
+        },
+        {
+          "id": "ads",
+          "number": "۰۴",
+          "name": "ګوګل او میټا تبلیغات",
+          "boldPhrase": "د اعلاناتو بودیجه په داسې عاید بدله کړئ چې وړاندوېینه یې کیدای شي.",
+          "desc": "موږ د ګوګل او میټا په شبکو کې د لوړ عاید لرونکي اعلاناتي کمپاینونه سمبالوو. د نښه شویو لیدونکو د پيژندلو او دوامداره ازموینې له لارې ستاسو پلور تضمین کوو.",
+          "tags": [
+            "د ګوګل د اعلاناتو استراتیژي",
+            "د بیا نښه کولو قیفونه",
+            "د میټا پکسل او API ترتیب",
+            "خلاقانه متن لیکنه",
+            "د ROI دقیق راپورونه"
+          ]
+        },
+        {
+          "id": "social",
+          "number": "۰۵",
+          "name": "د ټولنیزو شبکو سمبالښت",
+          "boldPhrase": "د خپل برانډ شاوخوا یوه فعاله او وفاداره ټولنه جوړه کړئ.",
+          "desc": "خپل لیدونکي هلته راجلب کړئ چیرې چې دوی خپل وخت تیروي. موږ استراتیژیک او چمتو شوي توکي پر وخت خپروو ترڅو د برانډ وفاداري زیاته شي او لیدونکي ستاسو په پیرودونکو بدل شي.",
+          "tags": [
+            "استراتیژیک تولید",
+            "له لیدونکو سره تعامل",
+            "د پاڼو اصلاح کول",
+            "د ودې ارزونه",
+            "د احصایې تحلیل"
+          ]
+        },
+        {
+          "id": "production",
+          "number": "۰۶",
+          "name": "د ویډیوګانو او اعلاناتي تیزرونو جوړول",
+          "boldPhrase": "د کیفیت لرونکي بصري رسنۍ د پلورلو ترټولو لویه هڅوونکې ده.",
+          "desc": "د خپل برانډ کیسه په زړه پورې ویډیوګانو او لنډو تیزرونو سره انځور کړئ. موږ د پیژندنې ویډیوګانې، موشن ګرافیکونه او ګټور متنونه جوړوو چې په بازار کې ستاسو ارزښت لوړوي.",
+          "tags": [
+            "د سناریو لیکنه او عکاسي",
+            "موشن ګرافیک او انیمیشن",
+            "رسنیز تدوین",
+            "خلاقانه اعلانات",
+            "لنډې ویډیوګانې"
+          ]
+        }
+      ],
+      "stepsEyebrow": "د کار پړاوونه",
+      "stepsTitle": "د کار پیلولو لپاره ۳ اسانه پړاوونه",
+      "stepsSubtitle": "زموږ درې پړاویزه میتودولوژي استراتیژي او تخلاقیت یوځای کوي.",
+      "steps": [
+        {
+          "step": 1,
+          "stepNum": "۰۱.",
+          "phase": "څیړنه او استراتیژي",
+          "duration": "۳ تر ۵ ورځې",
+          "subtitle": "د بازار ارزونه او د لارې نقشه",
+          "desc": "موږ د ستاسو د اهدافو، لیدونکو او د بازار ستونزو په درک کولو سره خپله استراتیژي پیلوو ترڅو د لوړې ګټې راوړلو نقشه جوړه کړو."
+        },
+        {
+          "step": 2,
+          "stepNum": "۰۲.",
+          "phase": "ډیزاین او پرمختګ",
+          "duration": "۱ اونۍ",
+          "subtitle": "د UI/UX او جوړښت ډیزاین",
+          "desc": "زموږ ټیم مډرن، ساده او ګټور ډیزاینونه (UI/UX) د ستاسو د برانډ پیژندنې سره سم د پام وړ کیفیت سره چمتو کوي."
+        },
+        {
+          "step": 3,
+          "stepNum": "۰۳.",
+          "phase": "خپرول او ملاتړ",
+          "duration": "۴ تر ۷ ورځې",
+          "subtitle": "نشر او همیشنی اصلاح کول",
+          "desc": "له راه‌اندازۍ وروسته، موږ د همیشني پایش، نویو اپډیتونو او د لیدونکو څخه د پیرودونکو د جوړولو په چارو کې ستاسو ملاتړ کوو."
+        }
+      ],
+      "portfolioEyebrow": "نمونه کارونه",
+      "portfolioTitle": "زموږ د وړتیاوو یو سند",
+      "portfolioDesc": "د رښتینې سوداګرۍ (B2B) او اعلاناتو کمپاینونو عملي کیسې چې زموږ کیفیت، سرعت او لوړ خدمات ثابتوي.",
+      "portfolioCaseBtn": "کیس مطالعه",
+      "portfolioCases": [
+        {
+          "title": "FinVista Consulting",
+          "subtitle": "ځانګړی B2B SaaS پلتفرم",
+          "img": "portfolio_mockup.jpg",
+          "badge": "B2B SaaS",
+          "watermark": "FV FINANCIAL",
+          "tags": [
+            "فین‌تیک ډیزاین",
+            "React فرانت‌اند پورټل",
+            "خوندي ابري API"
+          ]
+        },
+        {
+          "title": "Clock Fly Strategy",
+          "subtitle": "هر اړخیز مارکېټنګ اعلانات",
+          "img": "team_meeting.jpg",
+          "badge": "جذب لید",
+          "watermark": "CLOCKFLY MEDIA",
+          "tags": [
+            "څو اړخیز اعلانات",
+            "اعلاناتي متن",
+            "د لوړ تبادلې قیفونه"
+          ]
+        },
+        {
+          "title": "Performance Ads",
+          "subtitle": "بریښنالیک او ټولنیز شبکې",
+          "img": "insights_mockup.jpg",
+          "badge": "بریښنالیک او شبکې",
+          "watermark": "PERFORMANCE INC.",
+          "tags": [
+            "Meta Pixel API",
+            "د پیرودونکو اتوماتیک ساتل",
+            "د A/B ازموینې"
+          ]
+        },
+        {
+          "title": "Apex Industrial",
+          "subtitle": "د سازمانونو ویب پورتال",
+          "img": "design_sketch.jpg",
+          "badge": "ویب اپلیکیشن",
+          "watermark": "APEX MFG",
+          "tags": [
+            "د Next.js اپلیکیشن",
+            "څو ژبیز جوړښت",
+            "د تحلیلګر همغږي کول"
+          ]
+        }
+      ],
+      "insightsEyebrow": "وروستي تحلیلونه",
+      "insightsTitle": "د همراه تک وروستي خبرونه",
+      "insightsList": [
+        {
+          "category": "استراتیژي",
+          "date": "۲۵ کب ۱۴۰۴",
+          "title": "د همراه تک لخوا د غبرګ تخنیکي او خلاقې ایجنسۍ جایزه ګټل",
+          "excerpt": "د استثنایي کوډ لیکنې، د ۳ ژبو د ملاتړ او د انټرنیټي اعلاناتو د غوره پایلو له امله ستایل شوی دی.",
+          "img": "team_meeting.jpg"
+        },
+        {
+          "category": "مهندسي",
+          "date": "۱۰ کب ۱۴۰۴",
+          "title": "د ۱۰ څخه د زیاتو لویو پلورنځیو د پورتالونو جوړول او نشرول",
+          "excerpt": "خوندي او له چټکتیا ډک انټرنیټي پلورنځي چې د مالونو اتومات کنټرول او پرمختللي امکانات لري.",
+          "img": "design_sketch.jpg"
+        },
+        {
+          "category": "د ډیجیټل راتلونکی",
+          "date": "۲۲ مرغومی ۱۴۰۴",
+          "title": "په ۲۰۲۶ کال کې د څو ژبیزو استراتیژیو روښانه راتلونکی",
+          "excerpt": "ولې د یوې ثانیې لاندې چټک لود او په څو ژبو د پورتال چمتو کول په سیمه کې د بریالیتوب کیلي ده.",
+          "img": "insights_mockup.jpg"
+        }
+      ]
+    },
+    "galleryPage": {
+      "badge": "د محصولاتو او نمونی ګالري",
+      "title": "د همراه تک محصولات او شاهکارونه وپلټئ",
+      "subtitle": "پرمختللي SaaS پلتفرمونه، پلورنځي، نوي UI/UX ډیزاینونه او د بازار موندنې محصولات وپلټئ.",
+      "searchPlaceholder": "د محصولاتو یا پروژو لټون...",
+      "categories": [
+        {
+          "id": "all",
+          "label": "ټول محصولات"
+        },
+        {
+          "id": "saas",
+          "label": "SaaS پلتفرمونه"
+        },
+        {
+          "id": "ecommerce",
+          "label": "پلورنځی او ویب"
+        },
+        {
+          "id": "mobile",
+          "label": "موبایل UI"
+        },
+        {
+          "id": "branding",
+          "label": "د برانډ هویت"
+        }
+      ],
+      "products": [
+        {
+          "id": 1,
+          "title": "FinVista SaaS پورتال",
+          "category": "saas",
+          "badge": "ځانګړی SaaS",
+          "subtitle": "ابري مالي تحلیل",
+          "desc": "یو چټک مالي پلیټفارم چې د React او امنیتي API سره جوړ شوی.",
+          "img": "portfolio_mockup.jpg",
+          "tags": [
+            "React SPA",
+            "ابري API",
+            "ژوندي چارټونه",
+            "خوندي داخلیدل"
+          ]
+        },
+        {
+          "id": 2,
+          "title": "Clock Fly کمپاین",
+          "category": "ecommerce",
+          "badge": "مارکیټنګ",
+          "subtitle": "د لوړ عاید وده",
+          "desc": "د څو چینلونو اعلاناتو کمپاین او د پلور قیف د لوړ تبدیل لپاره.",
+          "img": "team_meeting.jpg",
+          "tags": [
+            "Meta Ads API",
+            "د پلور قیف",
+            "تحلیلي ډشبورډ",
+            "ازموینه"
+          ]
+        },
+        {
+          "id": 3,
+          "title": "Apex صنعتی پلورنځی",
+          "category": "ecommerce",
+          "badge": "سازماني ویب",
+          "subtitle": "څو ژبیز پلورنځی",
+          "desc": "د سازمان په کچه ای کامرس پلیټفارم د چټک لټون او څو اسارونو تادیاتو سره.",
+          "img": "insights_mockup.jpg",
+          "tags": [
+            "Next.js",
+            "څو ژبیز",
+            "چټک تادیه",
+            "انبار همغږي"
+          ]
+        },
+        {
+          "id": 4,
+          "title": "Nexus موبایل بانکداری UI/UX",
+          "category": "mobile",
+          "badge": "موبایل UI",
+          "subtitle": "فین ټیک اپلیکیشن",
+          "desc": "ښکلی او خوندي موبایل بانکداری انٹرفیس د اسانه لیږد لپاره.",
+          "img": "design_sketch.jpg",
+          "tags": [
+            "فایګما ډیزاین",
+            "موبایل UX",
+            "تاریک حالت",
+            "ډیزاین سیسټم"
+          ]
+        },
+        {
+          "id": 5,
+          "title": "همراه برانډ اکوسیستم",
+          "category": "branding",
+          "badge": "برانډ هویت",
+          "subtitle": "لیدیز ډیزاین سیسټم",
+          "desc": "بشپړ برانډ لارښود، ځانګړي 3D آیکونونه او د ټولنیزو رسنیو قالبونه.",
+          "img": "founder.jpg",
+          "tags": [
+            "لوګو او آیکون",
+            "برانډ لارښود",
+            "ټایپوګرافي",
+            "ټولنیز کټ"
+          ]
+        },
+        {
+          "id": 6,
+          "title": "OmniSearch AI ډیټا انجن",
+          "category": "saas",
+          "badge": "AI محصول",
+          "subtitle": "هوشمند لټون",
+          "desc": "پرمختللی د هوش مصنوعی لټون توکی د سازماني ټیمونو لپاره.",
+          "img": "tech_lead.jpg",
+          "tags": [
+            "AI انتیګریشن",
+            "وکتور لټون",
+            "سازماني",
+            "چټک سرعت"
+          ]
+        }
+      ],
+      "ctaTitle": "د خپل ځانګړي محصول جوړولو ته چمتو یاست؟",
+      "ctaDesc": "راځئ چې ستاسو نظر په یو عالي ډیجیټل محصول بدل کړو.",
+      "ctaBtn": "پروژه پیل کړئ"
+    }
+  }
+}

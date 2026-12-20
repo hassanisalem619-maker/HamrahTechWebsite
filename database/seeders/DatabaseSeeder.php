@@ -15,6 +15,15 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+<<<<<<< Updated upstream
+=======
+        $this->call([
+            RoleSeeder::class,
+            PageSeeder::class,
+            SiteTranslationSeeder::class,
+        ]);
+
+>>>>>>> Stashed changes
         // User::factory(10)->create();
 
         User::factory()->create([

@@ -8,6 +8,10 @@ import { ScrollToTop } from './components/ScrollToTop';
 import { RouteProgressBar } from './components/RouteProgressBar';
 import { PageLoader } from './components/PageLoader';
 import { ProtectedRoute } from './components/ProtectedRoute';
+<<<<<<< Updated upstream
+=======
+import { useApp } from './context/AppContext';
+>>>>>>> Stashed changes
 
 const HomeView = lazy(() => import('./views/HomeView').then(m => ({ default: m.HomeView })));
 const AboutView = lazy(() => import('./views/AboutView').then(m => ({ default: m.AboutView })));
@@ -19,6 +23,11 @@ const AdminView = lazy(() => import('./views/AdminView').then(m => ({ default: m
 const LoginView = lazy(() => import('./views/LoginView').then(m => ({ default: m.LoginView })));
 
 const MainLayout: React.FC = () => {
+<<<<<<< Updated upstream
+=======
+  const { contentApiError } = useApp();
+
+>>>>>>> Stashed changes
   return (
     <div className="min-h-screen flex flex-col transition-colors duration-300">
       <RouteProgressBar />
@@ -26,6 +35,14 @@ const MainLayout: React.FC = () => {
       {/* Sticky floating bottom/top navbar is inside Header */}
       <Header />
       <main className="flex-grow">
+<<<<<<< Updated upstream
+=======
+        {contentApiError && (
+          <div role="alert" className="mx-auto mt-4 max-w-7xl rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-400/30 dark:bg-red-400/10 dark:text-red-100">
+            {contentApiError}
+          </div>
+        )}
+>>>>>>> Stashed changes
         <Suspense fallback={<PageLoader />}>
           <Routes>
             <Route path="/" element={<HomeView />} />

@@ -5,6 +5,7 @@ import { ScrollReveal, StaggerContainer, StaggerItem } from '../components/Scrol
 import { Footer } from '../components/Footer';
 import { SiteIcon } from '../components/SiteIcon';
 import { SiteImage } from '../components/SiteImage';
+<<<<<<< Updated upstream
 import { readAdminPageContent } from '../API';
 
 // Image Assets
@@ -12,6 +13,9 @@ import portfolioImg from '../assets/images/portfolio_mockup.jpg';
 import insightsImg from '../assets/images/insights_mockup.jpg';
 import teamMeetingImg from '../assets/images/team_meeting.jpg';
 import sketchImg from '../assets/images/design_sketch.jpg';
+=======
+import { getSiteImageSource } from '../siteContent';
+>>>>>>> Stashed changes
 
 // Helper for localizing digits
 const formatLocalizedNumber = (num: number, lang: string) => {
@@ -91,6 +95,7 @@ const IconMap: { [key: string]: React.FC } = {
   production: ProductionIcon3D,
 };
 
+<<<<<<< Updated upstream
 const servicesContent = {
   en: {
     ourServices: "Our Services",
@@ -555,6 +560,9 @@ const servicesContent = {
     ]
   }
 };
+=======
+
+>>>>>>> Stashed changes
 
 const SectionDivider: React.FC = () => (
   <div className="relative w-full py-4 flex items-center justify-center bg-[#F8F9FF] dark:bg-[#0B1F3A]">
@@ -565,11 +573,18 @@ const SectionDivider: React.FC = () => (
 );
 
 export const ServicesView: React.FC = () => {
+<<<<<<< Updated upstream
   const { isRtl, language, openConsultationModal } = useApp();
   const servicesDraft = readAdminPageContent('services');
   
   const langKey = (language === 'prs' ? 'prs' : language === 'pus' ? 'pus' : 'en') as 'en' | 'prs' | 'pus';
   const curContent = servicesContent[langKey];
+=======
+  const { isRtl, language, openConsultationModal, pageContent, t } = useApp();
+  const servicesDraft = pageContent.services;
+  
+  const curContent = t.servicesPage;
+>>>>>>> Stashed changes
 
   const [activeTabIdx, setActiveTabIdx] = useState(0);
   const activeService = curContent.servicesList[activeTabIdx];
@@ -612,6 +627,7 @@ export const ServicesView: React.FC = () => {
               </span>
             </div>
             <h1 className="text-3xl sm:text-5xl font-black text-[#0B1F3A] dark:text-white tracking-tight leading-tight max-w-2xl text-wrap">
+<<<<<<< Updated upstream
               {servicesDraft?.title || curContent.introTitle}
             </h1>
           </ScrollReveal>
@@ -620,6 +636,16 @@ export const ServicesView: React.FC = () => {
             <div className={`mb-10 flex flex-col gap-5 rounded-3xl border border-[#DCE9FF] bg-white/70 p-5 dark:border-white/10 dark:bg-[#0B1F3A]/60 sm:flex-row sm:items-center ${isRtl ? 'text-right' : 'text-left'}`}>
               {servicesDraft.imageUrl && <SiteImage src={servicesDraft.imageUrl} alt={servicesDraft.title} className="h-36 w-full rounded-2xl object-cover sm:w-56" />}
               {servicesDraft.description && <p className="text-sm leading-7 text-slate-600 dark:text-slate-300">{servicesDraft.description}</p>}
+=======
+              {language === 'en' && servicesDraft?.title ? servicesDraft.title : curContent.introTitle}
+            </h1>
+          </ScrollReveal>
+
+          {servicesDraft && (servicesDraft.imageUrl || (language === 'en' && servicesDraft.description)) && (
+            <div className={`mb-10 flex flex-col gap-5 rounded-3xl border border-[#DCE9FF] bg-white/70 p-5 dark:border-white/10 dark:bg-[#0B1F3A]/60 sm:flex-row sm:items-center ${isRtl ? 'text-right' : 'text-left'}`}>
+              {servicesDraft.imageUrl && <SiteImage src={servicesDraft.imageUrl} alt={servicesDraft.title} className="h-36 w-full rounded-2xl object-cover sm:w-56" />}
+              {language === 'en' && servicesDraft.description && <p className="text-sm leading-7 text-slate-600 dark:text-slate-300">{servicesDraft.description}</p>}
+>>>>>>> Stashed changes
             </div>
           )}
 
@@ -909,7 +935,11 @@ export const ServicesView: React.FC = () => {
               >
                 <div className="h-52 w-full relative overflow-hidden bg-slate-200 dark:bg-slate-900">
                   <SiteImage
+<<<<<<< Updated upstream
                     src={project.img}
+=======
+                    src={getSiteImageSource(project.img)}
+>>>>>>> Stashed changes
                     alt={project.title}
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                     referrerPolicy="no-referrer"
@@ -999,7 +1029,11 @@ export const ServicesView: React.FC = () => {
                 <div>
                   <div className="h-48 w-full relative overflow-hidden bg-slate-200 dark:bg-neutral-900">
                     <SiteImage
+<<<<<<< Updated upstream
                       src={article.img}
+=======
+                      src={getSiteImageSource(article.img)}
+>>>>>>> Stashed changes
                       alt={article.title}
                       className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                       referrerPolicy="no-referrer"
