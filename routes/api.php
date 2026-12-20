@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\TranslationController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\WebsiteSettingController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ContactController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -28,6 +29,10 @@ Route::get('/translations', [TranslationController::class, 'publicIndex'])
 
 Route::get('/settings', [WebsiteSettingController::class, 'publicIndex'])
     ->name('api.settings.index');
+
+Route::post('/contact', [ContactController::class, 'store'])
+    ->middleware('throttle:5,1')
+    ->name('api.contact.store');
 
 /*
 |--------------------------------------------------------------------------
