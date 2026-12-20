@@ -1,8 +1,4 @@
-<<<<<<< Updated upstream
-import React, { useRef, useState } from 'react';
-=======
 import React, { useEffect, useRef, useState } from 'react';
->>>>>>> Stashed changes
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowUpRight,
@@ -30,16 +26,6 @@ import { useApp } from '../context/AppContext';
 import { useAuth } from '../context/AuthContext';
 import { translations, type Language } from '../i18n/translations';
 import {
-<<<<<<< Updated upstream
-  ADMIN_LOCAL_STORAGE,
-  MAX_ADMIN_IMAGE_BYTES,
-  readAdminMedia,
-  writeAdminMedia,
-  type AdminMediaItem,
-  type AdminPageId,
-} from '../API';
-import { getTranslationEntries, SITE_IMAGE_ASSETS } from '../siteContent';
-=======
   adminApi,
   MAX_ADMIN_IMAGE_BYTES,
   type AdminDashboardSummary,
@@ -47,7 +33,6 @@ import { getTranslationEntries, SITE_IMAGE_ASSETS } from '../siteContent';
   type AdminPageId,
 } from '../API';
 import { getDefaultTranslation, getTranslationEntries, SITE_IMAGE_ASSETS } from '../siteContent';
->>>>>>> Stashed changes
 import { SiteImage } from '../components/SiteImage';
 import founderImage from '../assets/images/founder.jpg';
 import logoImage from '../assets/images/logo.jpg';
@@ -60,11 +45,7 @@ type AdminSection = 'overview' | 'content' | 'media' | 'site-images' | 'translat
 type MediaFilter = 'all' | 'uploaded' | 'Team' | 'Projects';
 type PageDrafts = Record<AdminPageId, { title: string; description: string; imageUrl: string }>;
 
-<<<<<<< Updated upstream
-const pageIds: AdminPageId[] = ['home', 'about', 'services', 'gallery', 'faqs'];
-=======
 const pageIds: AdminPageId[] = ['home', 'about', 'services', 'gallery', 'faqs', 'contact'];
->>>>>>> Stashed changes
 
 const initialDrafts: PageDrafts = {
   home: {
@@ -92,14 +73,11 @@ const initialDrafts: PageDrafts = {
     description: '',
     imageUrl: '',
   },
-<<<<<<< Updated upstream
-=======
   contact: {
     title: translations.en.contact.title,
     description: translations.en.contact.subtitle,
     imageUrl: '',
   },
->>>>>>> Stashed changes
 };
 
 const mediaLibrary = [
@@ -112,11 +90,7 @@ const mediaLibrary = [
 
 const copy = {
   en: {
-<<<<<<< Updated upstream
-    admin: 'Admin panel preview',
-=======
     admin: 'Admin panel',
->>>>>>> Stashed changes
     overview: 'Overview',
     content: 'Page content',
     media: 'Media library',
@@ -125,13 +99,8 @@ const copy = {
     settings: 'Settings',
     website: 'Website',
     welcome: 'Website content',
-<<<<<<< Updated upstream
-    summary: 'Edit the pages and images shown in this browser preview.',
-    apiOffline: 'Content API not connected',
-=======
     summary: 'Manage the live website content stored in the backend.',
     apiOffline: 'Backend API connected',
->>>>>>> Stashed changes
     logout: 'Sign out',
     logoutError: 'The API could not end your session. You are still signed in; please retry.',
     viewWebsite: 'View website',
@@ -144,11 +113,7 @@ const copy = {
     editHomepage: 'Edit homepage',
     uploadImage: 'Upload an image',
     reviewPages: 'Review page content',
-<<<<<<< Updated upstream
-    localPreview: 'Local preview',
-=======
     localPreview: 'Database-backed',
->>>>>>> Stashed changes
     contentTitle: 'Manage page content',
     contentIntro: 'Update page headings, descriptions and featured imagery.',
     selectPage: 'Select a page',
@@ -156,30 +121,15 @@ const copy = {
     description: 'Short description',
     featuredImage: 'Featured image',
     chooseImage: 'Choose from media',
-<<<<<<< Updated upstream
-    saveDraft: 'Save & apply preview',
-    saved: 'Saved. The website preview in this browser is updated.',
-    saveError: 'Could not save your draft. Check browser storage and try again.',
-    draftNotice: 'Changes affect the website preview in this browser only. They are not published or shared with other visitors.',
-=======
     saveDraft: 'Save & publish',
     saved: 'Saved and published to the website.',
     saveError: 'Could not save the content to the backend. Please try again.',
     draftNotice: 'Changes are saved to the backend and published for all visitors.',
->>>>>>> Stashed changes
     home: 'Home',
     about: 'About',
     services: 'Services',
     gallery: 'Gallery',
     faqs: 'FAQs',
-<<<<<<< Updated upstream
-    mediaTitle: 'Your media library',
-    mediaIntro: 'Browse existing website images or add a new image preview.',
-    upload: 'Upload image',
-    imageOnly: 'Please choose an image file.',
-    fileTooLarge: 'Choose an image smaller than 256 KB.',
-    uploadFailed: 'The image could not be read. Please try another file.',
-=======
     contact: 'Contact',
     mediaTitle: 'Your media library',
     mediaIntro: 'Browse website media stored on the backend or upload an image.',
@@ -187,7 +137,6 @@ const copy = {
     imageOnly: 'Please choose an image file.',
     fileTooLarge: 'Choose an image smaller than 10 MB.',
     uploadFailed: 'The image could not be uploaded. Please try again.',
->>>>>>> Stashed changes
     uploaded: 'Uploaded',
     allMedia: 'All media',
     searchMedia: 'Search images...',
@@ -204,15 +153,9 @@ const copy = {
     siteAddress: 'Website address',
     apiStatus: 'Content API',
     notConfigured: 'Not configured',
-<<<<<<< Updated upstream
-    apiNotice: 'The admin API is not connected. Changes remain local to this browser and are not published to the public website.',
-    help: 'Need help?',
-    helpText: 'Your changes are not published to the public site until an API is connected.',
-=======
     apiNotice: 'Pages, translations and media are loaded from and saved to the backend.',
     help: 'Need help?',
     helpText: 'Content changes are stored in the database and shared with site visitors.',
->>>>>>> Stashed changes
     search: 'Search',
     notifications: 'Notifications',
     add: 'Add new',
@@ -221,35 +164,21 @@ const copy = {
     translationIntro: 'Edit every translated site text, including contact details, in English, Dari and Pashto.',
     translationSearch: 'Search text or translation key...',
     translationCategory: 'Page or section',
-<<<<<<< Updated upstream
-    translationSaved: 'Translation saved in this browser.',
-=======
     translationSaved: 'Translation saved to the database.',
->>>>>>> Stashed changes
     resetTranslation: 'Reset to original',
     siteImagesTitle: 'Replace any site image',
     siteImagesIntro: 'Choose an image used anywhere on the website, replace it, or restore the original.',
     replaceImage: 'Replace image',
     restoreImage: 'Restore original',
-<<<<<<< Updated upstream
-    imageSaved: 'Site image replaced in this browser.',
-    imageRestored: 'Original image restored.',
-    imageStorageNotice: 'Image replacements are saved only in this browser and are not deployed to the public site.',
-=======
     imageSaved: 'Site image replaced and saved to the database.',
     imageRestored: 'Original image restored.',
     imageStorageNotice: 'Site image replacements are stored on the backend and visible to all visitors.',
->>>>>>> Stashed changes
     siteImageTooLarge: 'Choose an image smaller than 10 MB.',
     noTranslations: 'No text matches your search.',
     saving: 'Saving...',
   },
   prs: {
-<<<<<<< Updated upstream
-    admin: 'پیش‌نمایش پنل مدیریت',
-=======
     admin: 'پنل مدیریت',
->>>>>>> Stashed changes
     overview: 'نمای کلی',
     content: 'محتوای صفحات',
     media: 'کتابخانه رسانه',
@@ -258,13 +187,8 @@ const copy = {
     settings: 'تنظیمات',
     website: 'وب‌سایت',
     welcome: 'مدیریت محتوای وب‌سایت',
-<<<<<<< Updated upstream
-    summary: 'صفحه‌ها و تصویرهایی را که در پیش‌نمایش این مرورگر دیده می‌شوند ویرایش کنید.',
-    apiOffline: 'API محتوا وصل نیست',
-=======
     summary: 'محتوای زنده وب‌سایت ذخیره‌شده در بک‌اند را مدیریت کنید.',
     apiOffline: 'API بک‌اند وصل است',
->>>>>>> Stashed changes
     logout: 'خروج مدیر',
     logoutError: 'پایان نشست از طرف API انجام نشد. شما هنوز وارد هستید؛ دوباره تلاش کنید.',
     viewWebsite: 'دیدن وب‌سایت',
@@ -277,11 +201,7 @@ const copy = {
     editHomepage: 'ویرایش صفحه اصلی',
     uploadImage: 'بارگذاری تصویر',
     reviewPages: 'مدیریت محتوای صفحات',
-<<<<<<< Updated upstream
-    localPreview: 'پیش‌نمایش محلی',
-=======
     localPreview: 'متصل به پایگاه داده',
->>>>>>> Stashed changes
     contentTitle: 'مدیریت محتوای صفحات',
     contentIntro: 'عنوان، توضیحات و تصویر شاخص هر صفحه را ویرایش کنید.',
     selectPage: 'انتخاب صفحه',
@@ -289,30 +209,15 @@ const copy = {
     description: 'توضیحات کوتاه',
     featuredImage: 'تصویر شاخص',
     chooseImage: 'انتخاب از رسانه‌ها',
-<<<<<<< Updated upstream
-    saveDraft: 'ذخیره و اعمال در پیش‌نمایش',
-    saved: 'ذخیره شد؛ پیش‌نمایش سایت در همین مرورگر به‌روز است.',
-    saveError: 'ذخیره انجام نشد. فضای مرورگر را بررسی و دوباره تلاش کنید.',
-    draftNotice: 'تغییرات فقط روی پیش‌نمایش سایت در همین مرورگر اعمال می‌شوند؛ برای بازدیدکنندگان دیگر منتشر نمی‌شوند.',
-=======
     saveDraft: 'ذخیره و انتشار',
     saved: 'ذخیره شد و در وب‌سایت منتشر گردید.',
     saveError: 'ذخیره محتوا در بک‌اند انجام نشد. دوباره تلاش کنید.',
     draftNotice: 'تغییرات در بک‌اند ذخیره شده و برای همه بازدیدکنندگان منتشر می‌شود.',
->>>>>>> Stashed changes
     home: 'صفحه اصلی',
     about: 'درباره ما',
     services: 'خدمات',
     gallery: 'گالری',
     faqs: 'پرسش‌های متداول',
-<<<<<<< Updated upstream
-    mediaTitle: 'کتابخانه رسانه',
-    mediaIntro: 'تصاویر فعلی سایت را ببینید یا تصویر تازه‌ای برای پیش‌نمایش اضافه کنید.',
-    upload: 'بارگذاری تصویر',
-    imageOnly: 'لطفاً یک فایل تصویری انتخاب کنید.',
-    fileTooLarge: 'حجم تصویر باید کمتر از ۲۵۶ کیلوبایت باشد.',
-    uploadFailed: 'خواندن تصویر ناموفق بود. لطفاً تصویر دیگری انتخاب کنید.',
-=======
     contact: 'تماس با ما',
     mediaTitle: 'کتابخانه رسانه',
     mediaIntro: 'رسانه‌های ذخیره‌شده در بک‌اند را ببینید یا تصویر تازه بارگذاری کنید.',
@@ -320,7 +225,6 @@ const copy = {
     imageOnly: 'لطفاً یک فایل تصویری انتخاب کنید.',
     fileTooLarge: 'حجم تصویر باید کمتر از ۱۰ مگابایت باشد.',
     uploadFailed: 'بارگذاری تصویر ناموفق بود. دوباره تلاش کنید.',
->>>>>>> Stashed changes
     uploaded: 'بارگذاری‌شده',
     allMedia: 'همه رسانه‌ها',
     searchMedia: 'جستجوی تصویرها...',
@@ -337,15 +241,9 @@ const copy = {
     siteAddress: 'نشانی وب‌سایت',
     apiStatus: 'API محتوا',
     notConfigured: 'تنظیم نشده',
-<<<<<<< Updated upstream
-    apiNotice: 'API مدیریت وصل نیست. تغییرات فقط در همین مرورگر می‌مانند و در وب‌سایت عمومی منتشر نمی‌شوند.',
-    help: 'کمک لازم دارید؟',
-    helpText: 'تا زمان اتصال API، تغییرات در سایت عمومی منتشر نمی‌شوند.',
-=======
     apiNotice: 'صفحه‌ها، ترجمه‌ها و رسانه‌ها از بک‌اند دریافت و در آن ذخیره می‌شوند.',
     help: 'کمک لازم دارید؟',
     helpText: 'تغییرات محتوا در پایگاه داده ذخیره شده و برای بازدیدکنندگان نمایش داده می‌شود.',
->>>>>>> Stashed changes
     search: 'جستجو',
     notifications: 'اعلان‌ها',
     add: 'افزودن',
@@ -354,35 +252,21 @@ const copy = {
     translationIntro: 'تمام متن‌های ترجمه‌شده، از جمله اطلاعات تماس، را به انگلیسی، دری و پشتو ویرایش کنید.',
     translationSearch: 'جستجوی متن یا کلید ترجمه...',
     translationCategory: 'صفحه یا بخش',
-<<<<<<< Updated upstream
-    translationSaved: 'ترجمه در همین مرورگر ذخیره شد.',
-=======
     translationSaved: 'ترجمه در پایگاه داده ذخیره شد.',
->>>>>>> Stashed changes
     resetTranslation: 'بازگردانی متن اصلی',
     siteImagesTitle: 'جایگزینی تمام تصاویر سایت',
     siteImagesIntro: 'هر تصویری را که در وب‌سایت استفاده شده انتخاب و جایگزین کنید یا به تصویر اصلی برگردانید.',
     replaceImage: 'جایگزینی تصویر',
     restoreImage: 'بازگردانی تصویر اصلی',
-<<<<<<< Updated upstream
-    imageSaved: 'تصویر جایگزین در همین مرورگر ذخیره شد.',
-    imageRestored: 'تصویر اصلی بازگردانی شد.',
-    imageStorageNotice: 'جایگزینی تصاویر فقط در همین مرورگر ذخیره می‌شود و در سایت عمومی منتشر نمی‌شود.',
-=======
     imageSaved: 'تصویر جایگزین در پایگاه داده ذخیره شد.',
     imageRestored: 'تصویر اصلی بازگردانی شد.',
     imageStorageNotice: 'جایگزینی تصاویر در بک‌اند ذخیره شده و برای همه بازدیدکنندگان نمایش داده می‌شود.',
->>>>>>> Stashed changes
     siteImageTooLarge: 'تصویری کوچک‌تر از ۱۰ مگابایت انتخاب کنید.',
     noTranslations: 'متنی با این جستجو پیدا نشد.',
     saving: 'در حال ذخیره...',
   },
   pus: {
-<<<<<<< Updated upstream
-    admin: 'د ادارې پینل مخکتنه',
-=======
     admin: 'د ادارې پینل',
->>>>>>> Stashed changes
     overview: 'لنډیز',
     content: 'د پاڼو منځپانګه',
     media: 'د رسنیو کتابتون',
@@ -391,13 +275,8 @@ const copy = {
     settings: 'امستنې',
     website: 'وېب‌پاڼه',
     welcome: 'د وېب‌پاڼې منځپانګه',
-<<<<<<< Updated upstream
-    summary: 'هغه پاڼې او انځورونه سم کړئ چې په همدې براوزر کې ښکاري.',
-    apiOffline: 'د منځپانګې API ندی نښلول شوی',
-=======
     summary: 'په بیک‌اینډ کې د وېب‌پاڼې ثبت شوې منځپانګه اداره کړئ.',
     apiOffline: 'د بیک‌اینډ API نښلول شوی',
->>>>>>> Stashed changes
     logout: 'وتل',
     logoutError: 'API ستاسو ناسته پای ته ونه رسوله. تاسو لا هم ننوتلي یاست؛ بیا هڅه وکړئ.',
     viewWebsite: 'وېب‌پاڼه وګورئ',
@@ -410,11 +289,7 @@ const copy = {
     editHomepage: 'کورپاڼه سمول',
     uploadImage: 'انځور پورته کول',
     reviewPages: 'د پاڼو منځپانګه',
-<<<<<<< Updated upstream
-    localPreview: 'ځايي مخکتنه',
-=======
     localPreview: 'له ډیټابېس سره نښلول شوی',
->>>>>>> Stashed changes
     contentTitle: 'د پاڼو منځپانګه اداره کړئ',
     contentIntro: 'د هرې پاڼې سرلیک، تشریح او انځور بدل کړئ.',
     selectPage: 'پاڼه وټاکئ',
@@ -422,30 +297,15 @@ const copy = {
     description: 'لنډه تشریح',
     featuredImage: 'ځانګړی انځور',
     chooseImage: 'له رسنیو څخه وټاکئ',
-<<<<<<< Updated upstream
-    saveDraft: 'خوندي او په مخکتنه کې پلي کړئ',
-    saved: 'خوندي شو؛ په همدې براوزر کې د وېب‌پاڼې مخکتنه تازه شوه.',
-    saveError: 'مسوده خوندي نه شوه. د براوزر زېرمه وګورئ او بیا هڅه وکړئ.',
-    draftNotice: 'بدلونونه یوازې د همدې براوزر د مخکتنې لپاره دي؛ نورو لیدونکو ته نه خپرېږي.',
-=======
     saveDraft: 'خوندي او خپور کړئ',
     saved: 'خوندي او په وېب‌پاڼه کې خپور شو.',
     saveError: 'منځپانګه په بیک‌اینډ کې خوندي نه شوه. بیا هڅه وکړئ.',
     draftNotice: 'بدلونونه په بیک‌اینډ کې خوندي او ټولو لیدونکو ته خپرېږي.',
->>>>>>> Stashed changes
     home: 'کورپاڼه',
     about: 'زموږ په اړه',
     services: 'خدمتونه',
     gallery: 'ګالري',
     faqs: 'عامې پوښتنې',
-<<<<<<< Updated upstream
-    mediaTitle: 'د رسنیو کتابتون',
-    mediaIntro: 'د وېب‌پاڼې انځورونه وګورئ یا د مخکتنې لپاره نوی انځور ورزیات کړئ.',
-    upload: 'انځور پورته کړئ',
-    imageOnly: 'مهرباني وکړئ د انځور فایل وټاکئ.',
-    fileTooLarge: 'د انځور اندازه باید له ۲۵۶ KB څخه کمه وي.',
-    uploadFailed: 'د انځور لوستل ناکام شول. بل انځور وازمویئ.',
-=======
     contact: 'اړیکه',
     mediaTitle: 'د رسنیو کتابتون',
     mediaIntro: 'په بیک‌اینډ کې خوندي رسنۍ وګورئ یا نوی انځور پورته کړئ.',
@@ -453,7 +313,6 @@ const copy = {
     imageOnly: 'مهرباني وکړئ د انځور فایل وټاکئ.',
     fileTooLarge: 'د انځور اندازه باید له ۱۰ MB څخه کمه وي.',
     uploadFailed: 'د انځور پورته کول ناکام شول. بیا هڅه وکړئ.',
->>>>>>> Stashed changes
     uploaded: 'پورته شوی',
     allMedia: 'ټولې رسنۍ',
     searchMedia: 'انځورونه ولټوئ...',
@@ -470,15 +329,9 @@ const copy = {
     siteAddress: 'د وېب‌پاڼې پته',
     apiStatus: 'د منځپانګې API',
     notConfigured: 'نه دی تنظیم شوی',
-<<<<<<< Updated upstream
-    apiNotice: 'د ادارې API ندی نښلول شوی. بدلونونه یوازې په همدې براوزر کې دي او عامه وېب‌پاڼې ته نه خپرېږي.',
-    help: 'مرستې ته اړتیا لرئ؟',
-    helpText: 'تر API نښلولو پورې بدلونونه په عامه وېب‌پاڼه کې نه خپرېږي.',
-=======
     apiNotice: 'پاڼې، ژباړې او رسنۍ له بیک‌اینډ څخه ترلاسه او هلته خوندي کېږي.',
     help: 'مرستې ته اړتیا لرئ؟',
     helpText: 'د منځپانګې بدلونونه په ډیټابېس کې خوندي او د وېب‌پاڼې لیدونکو ته ښکاري.',
->>>>>>> Stashed changes
     search: 'لټون',
     notifications: 'خبرتیاوې',
     add: 'زیاتول',
@@ -487,25 +340,15 @@ const copy = {
     translationIntro: 'د اړیکو معلوماتو په ګډون د وېب‌پاڼې ټولې ژباړل شوې لیکنې په انګلیسي، دري او پښتو سمې کړئ.',
     translationSearch: 'متن یا د ژباړې کلیمه ولټوئ...',
     translationCategory: 'پاڼه یا برخه',
-<<<<<<< Updated upstream
-    translationSaved: 'ژباړه په همدې براوزر کې خوندي شوه.',
-=======
     translationSaved: 'ژباړه په ډیټابېس کې خوندي شوه.',
->>>>>>> Stashed changes
     resetTranslation: 'اصلي متن بېرته وګرځوئ',
     siteImagesTitle: 'د وېب‌پاڼې هر انځور بدل کړئ',
     siteImagesIntro: 'د وېب‌پاڼې هر کارېدونکی انځور وټاکئ، بدل یې کړئ یا اصلي بڼه بېرته راوګرځوئ.',
     replaceImage: 'انځور بدل کړئ',
     restoreImage: 'اصلي انځور راوګرځوئ',
-<<<<<<< Updated upstream
-    imageSaved: 'بدیل انځور په همدې براوزر کې خوندي شو.',
-    imageRestored: 'اصلي انځور بېرته راوګرځېد.',
-    imageStorageNotice: 'د انځور بدلون یوازې په همدې براوزر کې خوندي کېږي او عامه وېب‌پاڼې ته نه خپرېږي.',
-=======
     imageSaved: 'بدیل انځور په ډیټابېس کې خوندي شو.',
     imageRestored: 'اصلي انځور بېرته راوګرځېد.',
     imageStorageNotice: 'د انځور بدلون په بیک‌اینډ کې خوندي او ټولو لیدونکو ته ښکاري.',
->>>>>>> Stashed changes
     siteImageTooLarge: 'له ۱۰ MB څخه کوچنی انځور وټاکئ.',
     noTranslations: 'د لټون له مخې متن ونه موندل شو.',
     saving: 'خوندي کېږي...',
@@ -518,42 +361,9 @@ const pageLabels: Record<AdminPageId, keyof typeof copy.en> = {
   services: 'services',
   gallery: 'gallery',
   faqs: 'faqs',
-<<<<<<< Updated upstream
-};
-
-function isPageDrafts(value: unknown): value is PageDrafts {
-  if (typeof value !== 'object' || value === null) return false;
-  const record = value as Record<string, unknown>;
-
-  return pageIds.every((id) => {
-    const draft = record[id];
-    if (typeof draft !== 'object' || draft === null) return false;
-    const fields = draft as Record<string, unknown>;
-    return typeof fields.title === 'string'
-      && typeof fields.description === 'string'
-      && typeof fields.imageUrl === 'string';
-  });
-}
-
-function loadDrafts(): PageDrafts {
-  try {
-    const stored = window.localStorage.getItem(ADMIN_LOCAL_STORAGE.pageDrafts);
-    if (!stored) return initialDrafts;
-    const parsed: unknown = JSON.parse(stored);
-    if (isPageDrafts(parsed)) return parsed;
-    console.error('Stored admin drafts have an invalid format. Using initial drafts.');
-    return initialDrafts;
-  } catch (error) {
-    console.error('Unable to load admin drafts from browser storage.', error);
-    return initialDrafts;
-  }
-}
-
-=======
   contact: 'contact',
 };
 
->>>>>>> Stashed changes
 export const AdminView: React.FC = () => {
   const { theme, toggleTheme } = useApp();
   const {
@@ -571,10 +381,6 @@ export const AdminView: React.FC = () => {
   const [activePage, setActivePage] = useState<AdminPageId>('home');
   const [translationCategory, setTranslationCategory] = useState('hero');
   const [translationSearch, setTranslationSearch] = useState('');
-<<<<<<< Updated upstream
-  const [drafts, setDrafts] = useState<PageDrafts>(loadDrafts);
-  const [uploadedImages, setUploadedImages] = useState<AdminMediaItem[]>(readAdminMedia);
-=======
   const [drafts, setDrafts] = useState<PageDrafts>(initialDrafts);
   const [pageRecordIds, setPageRecordIds] = useState<Partial<Record<AdminPageId, number>>>({});
   const [uploadedImages, setUploadedImages] = useState<AdminMediaItem[]>([]);
@@ -586,7 +392,6 @@ export const AdminView: React.FC = () => {
   }));
   const [apiStatus, setApiStatus] = useState<'loading' | 'connected' | 'error'>('loading');
   const [isSavingPage, setIsSavingPage] = useState(false);
->>>>>>> Stashed changes
   const [mediaFilter, setMediaFilter] = useState<MediaFilter>('all');
   const [mediaSearch, setMediaSearch] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
@@ -600,11 +405,6 @@ export const AdminView: React.FC = () => {
   const t = copy[adminLanguage];
   const isRtl = adminLanguage !== 'en';
   const selectedDraft = drafts[activePage];
-<<<<<<< Updated upstream
-  const siteTranslationEntries = getTranslationEntries(siteTranslations);
-  const translationCategories = Array.from(new Set(siteTranslationEntries.map((entry) => entry.path.split('.')[0])));
-  const filteredTranslationEntries = siteTranslationEntries.filter((entry) => {
-=======
 
   useEffect(() => {
     let active = true;
@@ -646,7 +446,6 @@ export const AdminView: React.FC = () => {
   const filteredTranslationEntries = siteTranslationEntries.filter((entry) => {
     if (/\.(id|category|img|imageUrl)$/.test(entry.path)) return false;
 
->>>>>>> Stashed changes
     const matchesSearch = `${entry.path} ${entry.value}`.toLowerCase().includes(translationSearch.trim().toLowerCase());
     return matchesSearch && (translationSearch.trim() !== '' || entry.path.startsWith(`${translationCategory}.`));
   });
@@ -674,32 +473,6 @@ export const AdminView: React.FC = () => {
     { id: 'settings', label: t.settings, icon: <Settings size={18} /> },
   ];
 
-<<<<<<< Updated upstream
-  const handleSaveDraft = () => {
-    try {
-      const stored = window.localStorage.getItem(ADMIN_LOCAL_STORAGE.pageDrafts);
-      const savedPageIds: AdminPageId[] = [];
-      let existingDrafts: Record<string, unknown> = {};
-      if (stored) {
-        const parsed: unknown = JSON.parse(stored);
-        if (typeof parsed !== 'object' || parsed === null || !isPageDrafts(parsed)) {
-          throw new Error('Stored admin drafts have an invalid format.');
-        }
-        existingDrafts = parsed as Record<string, unknown>;
-        if (Array.isArray(existingDrafts.savedPageIds)) {
-          for (const id of existingDrafts.savedPageIds) {
-            const pageId = pageIds.find((candidate) => candidate === id);
-            if (pageId) savedPageIds.push(pageId);
-          }
-        }
-      }
-      const pagesToSave = Array.from(new Set([...savedPageIds, activePage]));
-      window.localStorage.setItem(ADMIN_LOCAL_STORAGE.pageDrafts, JSON.stringify({
-        ...existingDrafts,
-        [activePage]: drafts[activePage],
-        savedPageIds: pagesToSave,
-      }));
-=======
   const handleSaveDraft = async () => {
     setIsSavingPage(true);
     setFeedback('');
@@ -713,24 +486,12 @@ export const AdminView: React.FC = () => {
         is_published: true,
       }, pageRecordIds[activePage]);
       setPageRecordIds((current) => ({ ...current, [activePage]: page.id }));
->>>>>>> Stashed changes
       setSaved(true);
       setPendingPageIds((current) => {
         const remaining = new Set(current);
         remaining.delete(activePage);
         return remaining;
       });
-<<<<<<< Updated upstream
-      setFeedback('');
-    } catch (error) {
-      console.error('Unable to save admin drafts to browser storage.', error);
-      setSaved(false);
-      setFeedback(t.saveError);
-    }
-  };
-
-  const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-=======
       setDashboardSummary((current) => ({
         ...current,
         publishedPages: current.publishedPages + (pageRecordIds[activePage] === undefined ? 1 : 0),
@@ -746,7 +507,6 @@ export const AdminView: React.FC = () => {
   };
 
   const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
->>>>>>> Stashed changes
     const file = event.target.files?.[0];
     event.target.value = '';
     setFeedback('');
@@ -762,38 +522,6 @@ export const AdminView: React.FC = () => {
       return;
     }
 
-<<<<<<< Updated upstream
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result !== 'string') {
-        setFeedback(t.uploadFailed);
-        return;
-      }
-      const newImage: AdminMediaItem = {
-        id: `${Date.now()}-${file.name}`,
-        name: file.name,
-        url: reader.result,
-        type: file.type,
-        size: file.size,
-      };
-      const updatedImages = [newImage, ...uploadedImages];
-      try {
-        writeAdminMedia(updatedImages);
-        setUploadedImages(updatedImages);
-        setDrafts((current) => ({
-          ...current,
-          [activePage]: { ...current[activePage], imageUrl: newImage.url },
-        }));
-        markPagePending();
-        setFeedback('');
-      } catch (error) {
-        console.error('Unable to save uploaded admin media.', error);
-        setFeedback(t.uploadFailed);
-      }
-    };
-    reader.onerror = () => setFeedback(t.uploadFailed);
-    reader.readAsDataURL(file);
-=======
     try {
       const uploadedImage = await adminApi.uploadMedia(file);
       setUploadedImages((current) => [uploadedImage, ...current]);
@@ -808,7 +536,6 @@ export const AdminView: React.FC = () => {
       console.error('Unable to upload admin media to the backend.', error);
       setFeedback(error instanceof Error ? error.message : t.uploadFailed);
     }
->>>>>>> Stashed changes
   };
 
   const handleSiteImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -831,11 +558,7 @@ export const AdminView: React.FC = () => {
       await replaceSiteImage(selectedSiteImageId, file);
       setFeedback(t.imageSaved);
     } catch (error) {
-<<<<<<< Updated upstream
-      console.error('Unable to replace a site image in browser storage.', error);
-=======
       console.error('Unable to replace a site image on the backend.', error);
->>>>>>> Stashed changes
       setFeedback(error instanceof Error ? error.message : t.uploadFailed);
     } finally {
       setBusySiteImageId(null);
@@ -860,25 +583,13 @@ export const AdminView: React.FC = () => {
   const handleTranslationUpdate = (path: string, value: string | null) => {
     try {
       updateTranslation(adminLanguage, path, value);
-<<<<<<< Updated upstream
-      setFeedback(t.translationSaved);
-    } catch (error) {
-      console.error('Unable to save a site translation in browser storage.', error);
-=======
       setFeedback('');
     } catch (error) {
       console.error('Unable to update the translation preview.', error);
->>>>>>> Stashed changes
       setFeedback(error instanceof Error ? error.message : t.saveError);
     }
   };
 
-<<<<<<< Updated upstream
-  const handleRemoveUploadedImage = (image: AdminMediaItem) => {
-    const updatedImages = uploadedImages.filter((item) => item.id !== image.id);
-    try {
-      writeAdminMedia(updatedImages);
-=======
   const handleSaveTranslation = async (path: string, value: string) => {
     try {
       await adminApi.saveTranslations(adminLanguage, { [path]: value });
@@ -903,7 +614,6 @@ export const AdminView: React.FC = () => {
     try {
       await adminApi.deleteMedia(image.id);
       const updatedImages = uploadedImages.filter((item) => item.id !== image.id);
->>>>>>> Stashed changes
       setUploadedImages(updatedImages);
       const affectedPages = pageIds.filter((pageId) => drafts[pageId].imageUrl === image.url);
       if (affectedPages.length > 0) {
@@ -915,18 +625,11 @@ export const AdminView: React.FC = () => {
         setPendingPageIds((current) => new Set([...current, ...affectedPages]));
         setSaved(false);
       }
-<<<<<<< Updated upstream
-      setFeedback('');
-    } catch (error) {
-      console.error('Unable to remove uploaded admin media.', error);
-      setFeedback(t.uploadFailed);
-=======
       setDashboardSummary((current) => ({ ...current, mediaItems: Math.max(0, current.mediaItems - 1) }));
       setFeedback('');
     } catch (error) {
       console.error('Unable to remove admin media from the backend.', error);
       setFeedback(error instanceof Error ? error.message : t.uploadFailed);
->>>>>>> Stashed changes
     }
   };
 
@@ -1042,13 +745,8 @@ export const AdminView: React.FC = () => {
 
                 <div className="grid gap-4 sm:grid-cols-3">
                   {[
-<<<<<<< Updated upstream
-                    { label: t.pages, value: String(pageIds.length).padStart(2, '0'), note: t.localPreview, icon: <FileText size={19} />, color: 'bg-[#E8F8F5] text-[#008F7D] dark:bg-[#00BFA5]/10 dark:text-[#00D7BB]' },
-                    { label: t.assets, value: String(SITE_IMAGE_ASSETS.length).padStart(2, '0'), note: t.siteImages, icon: <Image size={19} />, color: 'bg-[#EDF2FF] text-[#4965B0] dark:bg-blue-400/10 dark:text-blue-300' },
-=======
                     { label: t.pages, value: String(dashboardSummary.publishedPages).padStart(2, '0'), note: t.localPreview, icon: <FileText size={19} />, color: 'bg-[#E8F8F5] text-[#008F7D] dark:bg-[#00BFA5]/10 dark:text-[#00D7BB]' },
                     { label: t.assets, value: String(dashboardSummary.mediaItems).padStart(2, '0'), note: t.siteImages, icon: <Image size={19} />, color: 'bg-[#EDF2FF] text-[#4965B0] dark:bg-blue-400/10 dark:text-blue-300' },
->>>>>>> Stashed changes
                     { label: t.edits, value: String(pendingPageIds.size).padStart(2, '0'), note: t.content, icon: <FileText size={19} />, color: 'bg-[#FFF5E6] text-[#C47A16] dark:bg-amber-400/10 dark:text-amber-300' },
                   ].map((stat) => (
                     <div key={stat.label} className="rounded-2xl border border-[#E7ECF2] bg-white p-5 dark:border-white/10 dark:bg-[#0B1F3A]">
@@ -1061,13 +759,8 @@ export const AdminView: React.FC = () => {
 
                 <div className="grid gap-6 xl:grid-cols-[1.4fr_0.8fr]">
                   <section className={`rounded-2xl border border-[#E7ECF2] bg-white p-5 dark:border-white/10 dark:bg-[#0B1F3A] sm:p-6 ${directionClass}`}>
-<<<<<<< Updated upstream
-                    <div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-[#FFF5E6] text-[#C47A16] dark:bg-amber-400/10 dark:text-amber-300"><Globe2 size={18} /></span><div><h2 className="text-base font-black">{t.apiStatus}</h2><p className="mt-1 text-xs text-slate-400">{t.apiOffline}</p></div></div>
-                    <p className="mt-4 text-xs leading-6 text-slate-500 dark:text-slate-300">{t.apiNotice}</p>
-=======
                     <div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-[#E8F8F5] text-[#008F7D] dark:bg-[#00BFA5]/10 dark:text-[#00D7BB]"><Globe2 size={18} /></span><div><h2 className="text-base font-black">{t.apiStatus}</h2><p className="mt-1 text-xs text-slate-400">{apiStatus === 'connected' ? t.apiOffline : apiStatus === 'loading' ? t.saving : t.notConfigured}</p></div></div>
                     <p className="mt-4 text-xs leading-6 text-slate-500 dark:text-slate-300">{apiStatus === 'error' ? feedback || t.saveError : t.apiNotice}</p>
->>>>>>> Stashed changes
                     <button onClick={() => openSection('settings')} className="mt-4 text-xs font-extrabold text-[#008F7D] hover:text-[#00BFA5]">{t.settings}<ArrowUpRight className="ms-1 inline" size={14} /></button>
                   </section>
                   <section className="rounded-2xl bg-[#0B1F3A] p-5 text-white dark:bg-[#102B4D] sm:p-6">
@@ -1092,11 +785,7 @@ export const AdminView: React.FC = () => {
               <div className="space-y-6">
                 <div className={`flex flex-col justify-between gap-4 sm:flex-row sm:items-end ${directionClass}`}>
                   <div><p className="text-xs font-black uppercase tracking-[0.16em] text-[#00A991]">{t.content}</p><h1 className="mt-2 text-2xl font-black">{t.contentTitle}</h1><p className="mt-2 text-sm text-slate-500 dark:text-slate-300">{t.contentIntro}</p></div>
-<<<<<<< Updated upstream
-                  <button onClick={handleSaveDraft} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0B1F3A] px-5 py-3 text-xs font-extrabold text-white shadow-lg transition hover:bg-[#123258] dark:bg-[#00BFA5] dark:text-[#0B1F3A] dark:hover:bg-[#00D7BB]">{saved ? <Check size={16} /> : null}{saved ? t.saved : t.saveDraft}</button>
-=======
                   <button onClick={() => void handleSaveDraft()} disabled={isSavingPage} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0B1F3A] px-5 py-3 text-xs font-extrabold text-white shadow-lg transition hover:bg-[#123258] disabled:cursor-wait disabled:opacity-60 dark:bg-[#00BFA5] dark:text-[#0B1F3A] dark:hover:bg-[#00D7BB]">{saved ? <Check size={16} /> : null}{isSavingPage ? t.saving : saved ? t.saved : t.saveDraft}</button>
->>>>>>> Stashed changes
                 </div>
 
                 <div className="grid gap-6 xl:grid-cols-[250px_minmax(0,1fr)]">
@@ -1282,21 +971,12 @@ export const AdminView: React.FC = () => {
                         <div key={entry.path} className="rounded-2xl border border-[#E7ECF2] bg-white p-4 dark:border-white/10 dark:bg-[#0B1F3A]">
                           <span className={`mb-2 flex items-center justify-between gap-3 text-[10px] font-extrabold text-slate-500 ${directionClass}`}>
                             <span dir="ltr" className="truncate">{entry.path}</span>
-<<<<<<< Updated upstream
-                            {hasOverride && <button type="button" onClick={() => handleTranslationUpdate(entry.path, null)} className="shrink-0 text-[#008F7D] hover:underline">{t.resetTranslation}</button>}
-                          </span>
-                          {entry.value.length > 140 ? (
-                            <textarea aria-label={entry.path} value={entry.value} rows={3} onChange={(event) => handleTranslationUpdate(entry.path, event.target.value)} className="w-full resize-y rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm leading-6 outline-none focus:border-[#00BFA5] dark:border-white/10 dark:bg-[#102B4D]" />
-                          ) : (
-                            <input aria-label={entry.path} value={entry.value} onChange={(event) => handleTranslationUpdate(entry.path, event.target.value)} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#00BFA5] dark:border-white/10 dark:bg-[#102B4D]" />
-=======
                             {hasOverride && <button type="button" onClick={() => void handleResetTranslation(entry.path)} className="shrink-0 text-[#008F7D] hover:underline">{t.resetTranslation}</button>}
                           </span>
                           {entry.value.length > 140 ? (
                             <textarea aria-label={entry.path} value={entry.value} rows={3} onChange={(event) => handleTranslationUpdate(entry.path, event.target.value)} onBlur={(event) => void handleSaveTranslation(entry.path, event.target.value)} className="w-full resize-y rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm leading-6 outline-none focus:border-[#00BFA5] dark:border-white/10 dark:bg-[#102B4D]" />
                           ) : (
                             <input aria-label={entry.path} value={entry.value} onChange={(event) => handleTranslationUpdate(entry.path, event.target.value)} onBlur={(event) => void handleSaveTranslation(entry.path, event.target.value)} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#00BFA5] dark:border-white/10 dark:bg-[#102B4D]" />
->>>>>>> Stashed changes
                           )}
                         </div>
                       );

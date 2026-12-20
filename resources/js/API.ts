@@ -3,10 +3,7 @@ export interface AuthUser {
   name: string;
   email: string;
   role?: string;
-<<<<<<< Updated upstream
-=======
   roles?: string[];
->>>>>>> Stashed changes
   permissions?: string[];
 }
 
@@ -17,11 +14,7 @@ export class ApiRequestError extends Error {
   }
 }
 
-<<<<<<< Updated upstream
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1';
-=======
 const API_BASE_URL = new URL(import.meta.env.VITE_API_BASE_URL || '/api', window.location.origin).toString();
->>>>>>> Stashed changes
 const CSRF_COOKIE_URL = import.meta.env.VITE_API_CSRF_URL
   || new URL('/sanctum/csrf-cookie', API_BASE_URL).toString();
 
@@ -35,40 +28,6 @@ export const AUTH_API = {
 export const ADMIN_API = {
   dashboard: '/admin/dashboard',
   pages: '/admin/pages',
-<<<<<<< Updated upstream
-  page: (id: string) => `/admin/pages/${encodeURIComponent(id)}`,
-  media: '/admin/media',
-  mediaItem: (id: string) => `/admin/media/${encodeURIComponent(id)}`,
-  services: '/admin/services',
-  faqs: '/admin/faqs',
-  settings: '/admin/settings',
-} as const;
-
-export const ADMIN_LOCAL_STORAGE = {
-  pageDrafts: 'hamrah-admin-page-drafts',
-  media: 'hamrah-admin-media',
-} as const;
-
-export const MAX_ADMIN_IMAGE_BYTES = 256 * 1024;
-const MAX_ADMIN_MEDIA_BYTES = 1536 * 1024;
-
-export type AdminPageId = 'home' | 'about' | 'services' | 'gallery' | 'faqs';
-
-export interface AdminPageContent {
-  id: AdminPageId;
-  title: string;
-  description: string;
-  imageUrl: string;
-}
-
-export interface AdminMediaItem {
-  id: string;
-  name: string;
-  url: string;
-  type: string;
-  size: number;
-}
-=======
   page: (id: number | string) => `/admin/pages/${encodeURIComponent(String(id))}`,
   media: '/admin/media',
   mediaItem: (id: number | string) => `/admin/media/${encodeURIComponent(String(id))}`,
@@ -81,7 +40,6 @@ export interface AdminMediaItem {
 export const MAX_ADMIN_IMAGE_BYTES = 10 * 1024 * 1024;
 
 export type AdminPageId = 'home' | 'about' | 'services' | 'gallery' | 'faqs' | 'contact';
->>>>>>> Stashed changes
 
 export interface AdminDashboardSummary {
   publishedPages: number;
@@ -94,8 +52,6 @@ export interface AdminDashboardSummary {
   }>;
 }
 
-<<<<<<< Updated upstream
-=======
 export interface SitePageRecord {
   id: number;
   slug: string;
@@ -123,14 +79,11 @@ export interface AdminSiteSetting {
   is_public: boolean;
 }
 
->>>>>>> Stashed changes
 function getApiUrl(path: string): string {
   if (/^https?:\/\//i.test(path)) return path;
   return new URL(path.replace(/^\/+/, ''), `${API_BASE_URL.replace(/\/+$/, '')}/`).toString();
 }
 
-<<<<<<< Updated upstream
-=======
 function getResponseData<T>(response: unknown, resource: string): T {
   if (typeof response !== 'object' || response === null || !('data' in response)) {
     throw new ApiRequestError(`The API returned an invalid ${resource} response.`, 502);
@@ -152,7 +105,6 @@ function getListData<T>(response: unknown, resource: string): T[] {
   return items as T[];
 }
 
->>>>>>> Stashed changes
 function getXsrfToken(): string | null {
   const xsrfCookie = document.cookie
     .split('; ')
@@ -170,11 +122,7 @@ function getXsrfToken(): string | null {
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
   headers.set('Accept', 'application/json');
-<<<<<<< Updated upstream
-  if (init.body) headers.set('Content-Type', 'application/json');
-=======
   if (init.body && !(init.body instanceof FormData)) headers.set('Content-Type', 'application/json');
->>>>>>> Stashed changes
 
   const method = (init.method || 'GET').toUpperCase();
   if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {
@@ -237,8 +185,6 @@ function parseAuthUser(response: unknown): AuthUser {
     throw new ApiRequestError('The authentication API returned an invalid user.', 502);
   }
 
-<<<<<<< Updated upstream
-=======
   const roleSlugs = Array.isArray(candidate.roles)
     ? candidate.roles.flatMap((role) => {
       if (typeof role === 'string') return [role];
@@ -255,17 +201,12 @@ function parseAuthUser(response: unknown): AuthUser {
         ? 'admin'
         : roleSlugs[0];
 
->>>>>>> Stashed changes
   return {
     id: candidate.id,
     name: candidate.name,
     email: candidate.email,
-<<<<<<< Updated upstream
-    ...(typeof candidate.role === 'string' ? { role: candidate.role } : {}),
-=======
     ...(role ? { role } : {}),
     ...(roleSlugs.length > 0 ? { roles: roleSlugs } : {}),
->>>>>>> Stashed changes
     ...(Array.isArray(candidate.permissions) && candidate.permissions.every((permission) => typeof permission === 'string')
       ? { permissions: candidate.permissions }
       : {}),
@@ -291,77 +232,6 @@ export const authApi = {
   },
 };
 
-<<<<<<< Updated upstream
-export function readAdminPageContent(id: AdminPageId): AdminPageContent | null {
-  try {
-    const stored = window.localStorage.getItem(ADMIN_LOCAL_STORAGE.pageDrafts);
-    if (!stored) return null;
-
-    const parsed: unknown = JSON.parse(stored);
-    if (typeof parsed !== 'object' || parsed === null) {
-      console.error('Stored admin page drafts have an invalid format.');
-      return null;
-    }
-
-    const storedDrafts = parsed as Record<string, unknown>;
-    const savedPageIds = storedDrafts.savedPageIds;
-    if (Array.isArray(savedPageIds) && !savedPageIds.includes(id)) return null;
-
-    const draft = storedDrafts[id];
-    if (typeof draft !== 'object' || draft === null) {
-      console.error(`Stored admin page draft "${id}" has an invalid format.`);
-      return null;
-    }
-
-    const fields = draft as Record<string, unknown>;
-    if (typeof fields.title !== 'string'
-      || typeof fields.description !== 'string'
-      || typeof fields.imageUrl !== 'string') {
-      console.error(`Stored admin page draft "${id}" has invalid fields.`);
-      return null;
-    }
-
-    return { id, title: fields.title, description: fields.description, imageUrl: fields.imageUrl };
-  } catch (error) {
-    console.error('Unable to read admin page content from browser storage.', error);
-    return null;
-  }
-}
-
-export function readAdminMedia(): AdminMediaItem[] {
-  try {
-    const stored = window.localStorage.getItem(ADMIN_LOCAL_STORAGE.media);
-    if (!stored) return [];
-
-    const parsed: unknown = JSON.parse(stored);
-    if (!Array.isArray(parsed) || !parsed.every((item): item is AdminMediaItem => {
-      if (typeof item !== 'object' || item === null) return false;
-      const media = item as Record<string, unknown>;
-      return typeof media.id === 'string'
-        && typeof media.name === 'string'
-        && typeof media.url === 'string'
-        && typeof media.type === 'string'
-        && typeof media.size === 'number';
-    })) {
-      console.error('Stored admin media has an invalid format.');
-      return [];
-    }
-
-    return parsed;
-  } catch (error) {
-    console.error('Unable to read admin media from browser storage.', error);
-    return [];
-  }
-}
-
-export function writeAdminMedia(media: AdminMediaItem[]): void {
-  const totalBytes = media.reduce((total, item) => total + item.size, 0);
-  if (totalBytes > MAX_ADMIN_MEDIA_BYTES) {
-    throw new Error('The local admin media storage limit has been reached.');
-  }
-  window.localStorage.setItem(ADMIN_LOCAL_STORAGE.media, JSON.stringify(media));
-}
-=======
 function normalizeLocale(language: Language): string {
   return language === 'prs' ? 'fa' : language === 'pus' ? 'ps' : language;
 }
@@ -587,4 +457,3 @@ export const adminApi = {
     });
   },
 };
->>>>>>> Stashed changes

@@ -1,39 +1,23 @@
 import React, { createContext, useCallback, useContext, useMemo, useState, useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Language, translations, TranslationSchema } from '../i18n/translations';
-<<<<<<< Updated upstream
-import {
-  applyTranslationOverrides,
-  deleteSiteImageOverride,
-  getTranslationEntries,
-  getSiteImageId,
-  readSiteImageOverrides,
-  readTranslationOverrides,
-  saveTranslationOverrides,
-  TranslationOverrides,
-  writeSiteImageOverride,
-=======
 import { adminApi, publicContentApi } from '../API';
 import {
   applyTranslationOverrides,
   getTranslationEntries,
   getSiteImageId,
   TranslationOverrides,
->>>>>>> Stashed changes
 } from '../siteContent';
 
 export type PageView = 'home' | 'about-us' | 'services' | 'gallery' | 'faqs' | 'contact';
 export type ThemeMode = 'dark' | 'light';
 
-<<<<<<< Updated upstream
-=======
 export interface SitePageContent {
   title: string;
   description: string;
   imageUrl: string;
 }
 
->>>>>>> Stashed changes
 interface AppContextType {
   language: Language;
   setLanguage: (lang: Language) => void;
@@ -45,11 +29,8 @@ interface AppContextType {
   t: TranslationSchema;
   translationOverrides: TranslationOverrides;
   updateTranslation: (language: Language, path: string, value: string | null) => void;
-<<<<<<< Updated upstream
-=======
   pageContent: Partial<Record<PageView, SitePageContent>>;
   contentApiError: string | null;
->>>>>>> Stashed changes
   siteImageOverrides: Record<string, string>;
   replaceSiteImage: (assetId: string, image: File) => Promise<void>;
   removeSiteImageReplacement: (assetId: string) => Promise<void>;
@@ -66,11 +47,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [language, setLanguageState] = useState<Language>('en');
   const [theme, setThemeState] = useState<ThemeMode>('light');
   const [isConsultationModalOpen, setIsConsultationModalOpen] = useState(false);
-<<<<<<< Updated upstream
-  const [translationOverrides, setTranslationOverrides] = useState<TranslationOverrides>(readTranslationOverrides);
-  const [siteImageOverrides, setSiteImageOverrides] = useState<Record<string, string>>({});
-  const siteImageUrls = useRef<string[]>([]);
-=======
   const [translationOverrides, setTranslationOverrides] = useState<TranslationOverrides>({
     en: {},
     prs: {},
@@ -80,7 +56,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [pageApiError, setPageApiError] = useState<string | null>(null);
   const [translationApiError, setTranslationApiError] = useState<string | null>(null);
   const [siteImageOverrides, setSiteImageOverrides] = useState<Record<string, string>>({});
->>>>>>> Stashed changes
   const isMounted = useRef(false);
 
   const location = useLocation();
@@ -112,10 +87,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     () => applyTranslationOverrides(translations[language], translationOverrides[language]),
     [language, translationOverrides],
   );
-<<<<<<< Updated upstream
-=======
   const contentApiError = pageApiError ?? translationApiError;
->>>>>>> Stashed changes
 
   const updateTranslation = useCallback((targetLanguage: Language, path: string, value: string | null) => {
     if (!getTranslationEntries(translations[targetLanguage]).some((entry) => entry.path === path)) {
@@ -130,32 +102,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (value === null) delete updatedOverrides[targetLanguage][path];
     else updatedOverrides[targetLanguage][path] = value;
 
-<<<<<<< Updated upstream
-    saveTranslationOverrides(updatedOverrides);
-    setTranslationOverrides(updatedOverrides);
-  }, [translationOverrides]);
-
-  const reloadSiteImageOverrides = useCallback(async () => {
-    const blobs = await readSiteImageOverrides();
-    if (!isMounted.current) return;
-    const imageUrls = Object.fromEntries(
-      Object.entries(blobs).map(([assetId, blob]) => [assetId, URL.createObjectURL(blob)]),
-    );
-    siteImageUrls.current.forEach((url) => URL.revokeObjectURL(url));
-    siteImageUrls.current = Object.values(imageUrls);
-    setSiteImageOverrides(imageUrls);
-  }, []);
-
-  const replaceSiteImage = useCallback(async (assetId: string, image: File) => {
-    await writeSiteImageOverride(assetId, image);
-    await reloadSiteImageOverrides();
-  }, [reloadSiteImageOverrides]);
-
-  const removeSiteImageReplacement = useCallback(async (assetId: string) => {
-    await deleteSiteImageOverride(assetId);
-    await reloadSiteImageOverrides();
-  }, [reloadSiteImageOverrides]);
-=======
     setTranslationOverrides(updatedOverrides);
   }, [translationOverrides]);
 
@@ -172,7 +118,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return updated;
     });
   }, []);
->>>>>>> Stashed changes
 
   const resolveSiteImage = useCallback((source: string) => {
     const assetId = getSiteImageId(source);
@@ -226,23 +171,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   useEffect(() => {
     isMounted.current = true;
 
-<<<<<<< Updated upstream
-    const handleTranslationStorage = (event: StorageEvent) => {
-      if (event.key === 'hamrah-site-translations') setTranslationOverrides(readTranslationOverrides());
-    };
-
-    void reloadSiteImageOverrides().catch((error: unknown) => {
-      console.error('Unable to load site image replacements from browser storage.', error);
-    });
-    window.addEventListener('storage', handleTranslationStorage);
-    return () => {
-      isMounted.current = false;
-      window.removeEventListener('storage', handleTranslationStorage);
-      siteImageUrls.current.forEach((url) => URL.revokeObjectURL(url));
-      siteImageUrls.current = [];
-    };
-  }, [reloadSiteImageOverrides]);
-=======
     void Promise.all([publicContentApi.pages(), publicContentApi.settings()])
       .then(([pages, settings]) => {
         if (!isMounted.current) return;
@@ -302,7 +230,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       active = false;
     };
   }, [language]);
->>>>>>> Stashed changes
 
   return (
     <AppContext.Provider
@@ -317,11 +244,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         t,
         translationOverrides,
         updateTranslation,
-<<<<<<< Updated upstream
-=======
         pageContent,
         contentApiError,
->>>>>>> Stashed changes
         siteImageOverrides,
         replaceSiteImage,
         removeSiteImageReplacement,

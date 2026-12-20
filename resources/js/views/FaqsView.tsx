@@ -7,11 +7,7 @@ import logoImg from '../assets/images/logo.jpg';
 import { Footer } from '../components/Footer';
 import { SiteIcon } from '../components/SiteIcon';
 import { SiteImage } from '../components/SiteImage';
-<<<<<<< Updated upstream
-import { readAdminPageContent } from '../API';
-=======
 import { publicContentApi } from '../API';
->>>>>>> Stashed changes
 
 // Helper for localizing digits based on language
 const formatLocalizedDigits = (text: string, lang: string) => {
@@ -20,190 +16,6 @@ const formatLocalizedDigits = (text: string, lang: string) => {
   return text.replace(/\d/g, (x) => digits[parseInt(x)]);
 };
 
-<<<<<<< Updated upstream
-const localizedContent = {
-  en: {
-    metaTitle: "FAQs & Contact | Hamrah Tech",
-    badgeResponse: "Response time: 1 hour",
-    formTitle: "Tell details about your project",
-    fieldName: "Full name",
-    fieldEmail: "Your email",
-    fieldMessage: "Your message",
-    subscribeNews: "Subscribe to Newsletter",
-    submitNow: "Submit now",
-    faqEyebrow: "FAQs",
-    faqTitle: "Learn more from FAQs",
-    successMsg: "✓ Thank you! Our strategy team will contact you within 1 hour.",
-    ctaTitle: "Ready to scale your business? Let's talk",
-    ctaBtn: "Let's work together",
-    faqItems: [
-      {
-        id: "01",
-        q: "What digital services do you provide?",
-        a: "Hamrah Tech is a full-service agency providing custom website design & software engineering, search engine optimization (SEO), Google & Meta paid advertising, brand identity design, and end-to-end social media management."
-      },
-      {
-        id: "02",
-        q: "How long does a typical website design project take?",
-        a: "A typical high-performance website design and development project takes between 3 to 6 weeks, depending on complexity, custom integrations, and branding requirements."
-      },
-      {
-        id: "03",
-        q: "Do you offer branding and logo design services?",
-        a: "Yes! We design cohesive brand identities, visual style guides, high-impact logos, customized color palettes, typography, and complete social media design packages."
-      },
-      {
-        id: "04",
-        q: "Can you help improve our Google search rankings?",
-        a: "Absolutely. Our expert SEO team conducts deep technical site audits, comprehensive keyword research, high-authority backlink outreach, and content optimization to place your brand on the first page of Google."
-      },
-      {
-        id: "05",
-        q: "How do you handle social media management?",
-        a: "We manage your accounts completely, handling content strategy, professional graphic design and video editing, engaging copywriting, community moderation, and detailed monthly ROI analysis."
-      },
-      {
-        id: "06",
-        q: "What is your pricing structure for digital solutions?",
-        a: "We offer flexible, results-driven pricing options including project-based estimates, monthly retainer agreements, and scalable growth-centric packages tailored to your budget and growth targets."
-      },
-      {
-        id: "07",
-        q: "Do you provide ongoing support and maintenance?",
-        a: "Yes, we provide 24/7 technical support, security patching, real-time speed monitoring, and regular content updates to keep your digital platform modern and secure."
-      }
-    ]
-  },
-  prs: {
-    metaTitle: "سوالات متداول و تماس | همراه تک",
-    badgeResponse: "زمان پاسخگویی: ۱ ساعت",
-    formTitle: "جزئیات پروژه خود را ارسال کنید",
-    fieldName: "نام و نام خانوادگی",
-    fieldEmail: "ایمیل شما",
-    fieldMessage: "پیام شما",
-    subscribeNews: "عضویت در خبرنامه",
-    submitNow: "ارسال پیام",
-    faqEyebrow: "سوالات متداول",
-    faqTitle: "اطلاعات بیشتر از سوالات متداول",
-    successMsg: "✓ تشکر! تیم استراتژی ما ظرف ۱ ساعت با شما تماس خواهد گرفت.",
-    ctaTitle: "آماده‌اید کسب‌وکار خود را رونق دهید؟ بیایید گفتگو کنیم",
-    ctaBtn: "بیایید با هم کار کنیم",
-    faqItems: [
-      {
-        id: "۰۱",
-        q: "همراه تک چه خدمات دیجیتالی ارائه می‌دهد؟",
-        a: "همراه تک یک آژانس خدمات کامل است که مهندسی نرم‌افزار و طراحی وب‌سایت، سئو و بهینه‌سازی موتورهای جستجو، تبلیغات گوگل و متا، هویت بصری و برندسازی و مدیریت شبکه‌های اجتماعی را زیر یک سقف ارائه می‌دهد."
-      },
-      {
-        id: "۰۲",
-        q: "یک پروژه معمولی طراحی وب‌سایت چقدر زمان می‌برد؟",
-        a: "طراحی و توسعه یک وب‌سایت مدرن معمولاً بین ۳ تا ۶ هفته بر اساس پیچیدگی، قابلیت‌های اختصاصی و جزئیات گرافیکی زمان نیاز دارد."
-      },
-      {
-        id: "۰۳",
-        q: "آیا خدمات طراحی لوگو و برندسازی ارائه می‌دهید؟",
-        a: "بله! ما هویت بصری جامع، لوگوهای ماندگار، راهنمای استایل برند، پالت رنگی هماهنگ، تایپوگرافی و بسته‌های طراحی شبکه‌های اجتماعی را انجام می‌دهیم."
-      },
-      {
-        id: "۰۴",
-        q: "آیا می‌توانید به بهبود رتبه ما در گوگل کمک کنید؟",
-        a: "کاملاً. تیم متخصص سئوی ما آنالیز فنی کدها، تحقیق جامع کلمات کلیدی، تولید محتوای ارزشمند و لینک‌سازی معتبر را برای بالا بردن برند شما در صفحه اول گوگل انجام می‌دهد."
-      },
-      {
-        id: "۰۵",
-        q: "مدیریت شبکه‌های اجتماعی را چگونه انجام می‌دهید؟",
-        a: "ما اکانت‌های شما را به صورت کامل مدیریت می‌کنیم، از تدوین استراتژی محتوا، طراحی پست‌های حرفه‌ای و ادیت ویدیو تا کپشن‌نویسی جذاب، پاسخگویی به مخاطبان و آنالیزهای دوره‌ای بازدهی."
-      },
-      {
-        id: "۰۶",
-        q: "ساختار قیمت‌گذاری خدمات شما به چه صورت است؟",
-        a: "ما تعرفه‌های منعطف و نتیجه‌محور ارائه می‌دهیم؛ از پروژه‌های مشخص با قیمت ثابت، تا قراردادهای ماهیانه و پکیج‌های مقیاس‌پذیر هماهنگ با اهداف و بودجه شما."
-      },
-      {
-        id: "۰۷",
-        q: "آیا پشتیبانی و نگهداری مداوم ارائه می‌دهید؟",
-        a: "بله، ما پشتیبانی فنی ۲۴ ساعته، به‌روزرسانی‌های امنیتی، نظارت مداوم بر سرعت سایت و آپدیت‌های محتوایی را ارائه می‌دهیم تا پلتفرم شما همواره پرسرعت و ایمن بماند."
-      }
-    ]
-  },
-  pus: {
-    metaTitle: "پرکاروپوښتنې او اړیکه | همراه تک",
-    badgeResponse: "د ځواب وخت: ۱ ساعت",
-    formTitle: "د خپلې پروژې په اړه معلومات واستوئ",
-    fieldName: "ستاسو بشپړ نوم",
-    fieldEmail: "ستاسو بریښنالیک",
-    fieldMessage: "ستاسو پیغام",
-    subscribeNews: "خبرپاڼه کې ګډون",
-    submitNow: "پیغام استول",
-    faqEyebrow: "پرله پسې پوښتنې",
-    faqTitle: "د پرله پسې پوښتنو څخه معلومات ترلاسه کړئ",
-    successMsg: "✓ مننه! زموږ د ستراتیژۍ ټیم به په ۱ ساعت کې له تاسو سره اړیکه ونیسي.",
-    ctaTitle: "د خپل تجارت د کچې لوړولو لپاره چمتو یاست؟ راځئ خبرې وکړو",
-    ctaBtn: "راځئ یوځای کار وکړو",
-    faqItems: [
-      {
-        id: "۰۱",
-        q: "همراه تک کوم ډیجیټل خدمات وړاندې کوي؟",
-        a: "همراه تک د ویب پاڼې ډیزاین او سافټویر انجینري، د ګوګل او میټا اعلانات، د لټون سئو بهینه کول، د برانډ هویت ډیزاین، او د ټولنیزو رسنیو بشپړ مدیریت خدمات چمتو کوي."
-      },
-      {
-        id: "۰۲",
-        q: "د ویب پاڼې ډیزاین پروژه څومره وخت نیسي؟",
-        a: "یو عادي او د لوړ فعالیت ویب پاڼې ډیزاین او پراختیا پروژه د پیچلتیا او ګرافیکي بډاینې پراساس له ۳ څخه تر ۶ اونیو پورې وخت نیسي."
-      },
-      {
-        id: "۰۳",
-        q: "ایا د نښان یا لوګو ډیزاین او برانډینګ خدمات وړاندې کوئ؟",
-        a: "هو! موږ بشپړ برانډ پیژندنه، لوګو، رنګونه، ډیزاین او د ټولنیزو رسنیو بشپړ ډیزاین بسته چمتو کوو."
-      },
-      {
-        id: "۰۴",
-        q: "ایا زموږ د ګوګل لټون درجې په لوړولو کې مرسته کولی شئ؟",
-        a: "بالکل. زموږ د سئو کارپوهان د ساحې تخنیکي ارزونه، د کلیدي کلمو پلټنه، او د ارزښتناکه مینځپانګې تولید لړۍ د ګوګل لومړۍ پاڼې ته د رسېدو لپاره سرته رسوي."
-      },
-      {
-        id: "۰۵",
-        q: "د ټولنیزو رسنیو مدیریت څنګه ترسره کوئ؟",
-        a: "موږ ستاسو ټول حسابونه مدیریت کوو؛ د منځپانګې تګلاره، د نوي پوسټونو ډیزاین، زړه راښکونکی متن تولید او میاشتنۍ راپور ورکول زموږ دنده ده."
-      },
-      {
-        id: "۰۶",
-        q: "ستاسو د ډیجیټل حلونو لپاره د نرخونو کچه څنګه ده؟",
-        a: "موږ انعطاف منونکي نرخونه وړاندې کوو؛ د مشخصې پروژې لپاره له ټاکلي قېمت څخه نیولې تر میاشتنۍ همکارۍ پورې د ستاسو بودجې او هدف سره سم."
-      },
-      {
-        id: "۰۷",
-        q: "ایا تاسو دوامداره ملاتړ او ساتنه چمتو کوئ؟",
-        a: "هو، موږ ۲۴ ساعته تخنیکي ملاتړ، امنیتي تازه معلومات او منظم مینځپانګې ملاتړ چمتو کوو ترڅو ستاسو ویب پاڼه تل ګړندۍ او خوندي پاتې شي."
-      }
-    ]
-  }
-};
-
-export const FaqsView: React.FC = () => {
-  const { language, isRtl, openConsultationModal } = useApp();
-  const faqsDraft = readAdminPageContent('faqs');
-  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
-
-  const [leadForm, setLeadForm] = useState({ fullName: '', email: '', message: '', newsletter: true });
-  const [leadSubmitted, setLeadSubmitted] = useState(false);
-
-  useEffect(() => {
-    const currentMeta = localizedContent[language] || localizedContent.en;
-    document.title = currentMeta.metaTitle;
-  }, [language]);
-
-  const handleLeadSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setLeadSubmitted(true);
-    setTimeout(() => {
-      setLeadSubmitted(false);
-      setLeadForm({ fullName: '', email: '', message: '', newsletter: true });
-    }, 4500);
-  };
-
-  const currentT = localizedContent[language] || localizedContent.en;
-=======
 
 
 export const FaqsView: React.FC = () => {
@@ -273,7 +85,6 @@ export const FaqsView: React.FC = () => {
       setIsSubmitting(false);
     }
   };
->>>>>>> Stashed changes
 
   return (
     <div className="flex flex-col w-full min-h-screen bg-[#F8F9FF] dark:bg-[#0A1224] text-[#44474E] dark:text-[#9CA3AF] selection:bg-[#2EE6D6] selection:text-[#0F2040] transition-colors duration-300 pt-20">
@@ -368,13 +179,6 @@ export const FaqsView: React.FC = () => {
                       </label>
                     </div>
 
-<<<<<<< Updated upstream
-                    <button
-                      type="submit"
-                      className="w-full py-4 px-6 bg-[#0F2040] dark:bg-[#2EE6D6] hover:bg-[#172B52] dark:hover:bg-[#52EDE1] text-white dark:text-[#0F2040] active:scale-[0.98] rounded-full transition-all duration-300 font-extrabold text-sm flex items-center justify-between group cursor-pointer shadow-xl"
-                    >
-                      <span className="font-black uppercase tracking-wider">{currentT.submitNow}</span>
-=======
                     {submissionError && <p role="alert" className="text-sm text-red-600 dark:text-red-300">{submissionError}</p>}
 
                     <button
@@ -383,7 +187,6 @@ export const FaqsView: React.FC = () => {
                       className="w-full py-4 px-6 bg-[#0F2040] dark:bg-[#2EE6D6] hover:bg-[#172B52] dark:hover:bg-[#52EDE1] text-white dark:text-[#0F2040] active:scale-[0.98] rounded-full transition-all duration-300 font-extrabold text-sm flex items-center justify-between group cursor-pointer shadow-xl"
                     >
                       <span className="font-black uppercase tracking-wider">{isSubmitting ? t.contact.submitRequest : currentT.submitNow}</span>
->>>>>>> Stashed changes
                       <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:translate-x-1.5 dir-rtl:group-hover:-translate-x-1.5 shadow-md">
                         <SiteIcon name={isRtl ? 'arrow_back' : 'arrow_forward'} className="text-white dark:text-[#0F2040] text-sm font-black" />
                       </div>
@@ -406,15 +209,9 @@ export const FaqsView: React.FC = () => {
                   <span className="text-xs font-bold uppercase tracking-widest text-[#087A6D] dark:text-[#00F5D4]">{currentT.faqEyebrow}</span>
                 </div>
                 <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-[#0D1C2E] dark:text-white tracking-tight leading-none">
-<<<<<<< Updated upstream
-                  {faqsDraft?.title || currentT.faqTitle}
-                </h2>
-                {faqsDraft?.description && <p className="mt-4 max-w-2xl text-sm leading-6 text-slate-500 dark:text-slate-300">{faqsDraft.description}</p>}
-=======
                   {language === 'en' ? faqsDraft?.title || currentT.faqTitle : currentT.faqTitle}
                 </h2>
                 {language === 'en' && faqsDraft?.description && <p className="mt-4 max-w-2xl text-sm leading-6 text-slate-500 dark:text-slate-300">{faqsDraft.description}</p>}
->>>>>>> Stashed changes
               </div>
 
               <div className="flex flex-col space-y-4">
