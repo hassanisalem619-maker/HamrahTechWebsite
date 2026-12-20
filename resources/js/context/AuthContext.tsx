@@ -18,9 +18,15 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 export function hasAdminAccess(user: AuthUser | null): boolean {
-  if (!user?.role) return false;
-  const role = user.role.trim().toLowerCase().replace(/[\s-]+/g, '_');
-  return role === 'admin' || role === 'administrator' || role === 'super_admin';
+  if (!user) return false;
+
+  const roles = [user.role, ...(user.roles ?? [])]
+    .filter((role): role is string => typeof role === 'string')
+    .map((role) => role.trim().toLowerCase().replace(/[\s-]+/g, '_'));
+
+  return roles.some((role) =>
+    ['admin', 'administrator', 'super_admin'].includes(role)
+  );
 }
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
