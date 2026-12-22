@@ -6,13 +6,35 @@ use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
-    /**
-     * The home page redirects guests to the login page.
-     */
-    public function test_the_home_page_redirects_to_login(): void
+    public function test_the_home_page_renders_the_react_frontend(): void
     {
-        $response = $this->get('/');
+        $this->withoutVite();
 
-        $response->assertRedirect(route('login'));
+        $this->get('/')
+            ->assertOk()
+            ->assertViewIs('welcome');
+    }
+
+    public function test_react_routes_render_the_spa_shell_on_direct_navigation(): void
+    {
+        $this->withoutVite();
+
+        foreach ([
+            '/login',
+            '/about',
+            '/about-us',
+            '/services',
+            '/our-services',
+            '/faqs',
+            '/faq',
+            '/contact',
+            '/gallery',
+            '/products',
+            '/admin',
+        ] as $path) {
+            $this->get($path)
+                ->assertOk()
+                ->assertViewIs('welcome');
+        }
     }
 }

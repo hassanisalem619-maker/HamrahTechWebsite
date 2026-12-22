@@ -17,9 +17,7 @@ use App\Http\Controllers\NotificationController;
 // Home Route
 // ========================================
 
-Route::get('/', function () {
-    return redirect()->route('login');
-});
+Route::view('/', 'welcome')->name('frontend.home');
 
 // ========================================
 // Language Switch Route
@@ -60,7 +58,8 @@ Route::middleware('guest')->group(function () {
     Route::post('/register', [AuthController::class, 'register'])
         ->name('register.store');
 
-    Route::get('/login', [AuthController::class, 'showLogin'])
+    // Serve the React login screen; the form authenticates through /api/login.
+    Route::view('/login', 'welcome')
         ->name('login');
 
     Route::post('/login', [AuthController::class, 'login'])
@@ -249,3 +248,17 @@ Route::get('/developers', [DeveloperDirectoryController::class, 'index'])
 Route::get('/developers/{user}', [DeveloperProfileController::class, 'show'])
     ->whereNumber('user')
     ->name('developers.show');
+
+
+// React website routes. These return the SPA shell so BrowserRouter also
+// works when visitors open or refresh a page URL directly.
+Route::view('/about', 'welcome');
+Route::view('/about-us', 'welcome');
+Route::view('/services', 'welcome');
+Route::view('/our-services', 'welcome');
+Route::view('/faqs', 'welcome');
+Route::view('/faq', 'welcome');
+Route::view('/contact', 'welcome');
+Route::view('/gallery', 'welcome');
+Route::view('/products', 'welcome');
+Route::view('/admin', 'welcome');
