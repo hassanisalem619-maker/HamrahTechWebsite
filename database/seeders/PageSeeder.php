@@ -58,6 +58,15 @@ class PageSeeder extends Seeder
                 ],
                 'sort_order' => 4,
             ],
+            [
+                'slug' => 'contact',
+                'title' => 'Contact Us',
+                'content' => 'Get in touch with the Hamrah Tech team.',
+                'metadata' => [
+                    'imageUrl' => '',
+                ],
+                'sort_order' => 5,
+            ],
         ];
 
         foreach ($pages as $pageData) {
@@ -66,7 +75,7 @@ class PageSeeder extends Seeder
                 [
                     ...$pageData,
                     'template' => null,
-                    'is_published' => false,
+                    'is_published' => true,
                     'published_at' => null,
                 ]
             );
