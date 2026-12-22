@@ -1,3 +1,4 @@
+
 export interface AuthUser {
   id: number | string;
   name: string;
@@ -14,9 +15,13 @@ export class ApiRequestError extends Error {
   }
 }
 
-const API_BASE_URL = new URL(import.meta.env.VITE_API_BASE_URL || '/api', window.location.origin).toString();
-const CSRF_COOKIE_URL = import.meta.env.VITE_API_CSRF_URL
-  || new URL('/sanctum/csrf-cookie', API_BASE_URL).toString();
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL ||
+  (import.meta.env.DEV ? 'http://127.0.0.1:8000/api' : `${window.location.origin}/api`);
+
+const CSRF_COOKIE_URL =
+  import.meta.env.VITE_API_CSRF_URL ||
+  new URL('/sanctum/csrf-cookie', API_BASE_URL).toString();
 
 export const AUTH_API = {
   csrfCookie: CSRF_COOKIE_URL,
@@ -28,18 +33,42 @@ export const AUTH_API = {
 export const ADMIN_API = {
   dashboard: '/admin/dashboard',
   pages: '/admin/pages',
-  page: (id: number | string) => `/admin/pages/${encodeURIComponent(String(id))}`,
+  page: (id: string) => `/admin/pages/${encodeURIComponent(id)}`,
   media: '/admin/media',
-  mediaItem: (id: number | string) => `/admin/media/${encodeURIComponent(String(id))}`,
-  translations: '/admin/translations',
-  translationsBulk: '/admin/translations/bulk',
+  mediaItem: (id: string) => `/admin/media/${encodeURIComponent(id)}`,
   settings: '/admin/settings',
-  settingsBulk: '/admin/settings/bulk',
+  translations: '/admin/translations',
 } as const;
 
-export const MAX_ADMIN_IMAGE_BYTES = 10 * 1024 * 1024;
+export const ADMIN_LOCAL_STORAGE = {
+  pageDrafts: 'hamrah-admin-page-drafts',
+  media: 'hamrah-admin-media',
+} as const;
 
-export type AdminPageId = 'home' | 'about' | 'services' | 'gallery' | 'faqs' | 'contact';
+export const MAX_ADMIN_IMAGE_BYTES = 256 * 1024;
+const MAX_ADMIN_MEDIA_BYTES = 1536 * 1024;
+
+export type AdminPageId =
+  | 'home'
+  | 'about'
+  | 'services'
+  | 'gallery'
+  | 'faqs';
+
+export interface AdminPageContent {
+  id: AdminPageId;
+  title: string;
+  description: string;
+  imageUrl: string;
+}
+
+export interface AdminMediaItem {
+  id: string;
+  name: string;
+  url: string;
+  type: string;
+  size: number;
+}
 
 export interface AdminDashboardSummary {
   publishedPages: number;
@@ -52,85 +81,104 @@ export interface AdminDashboardSummary {
   }>;
 }
 
-export interface SitePageRecord {
+export interface ApiPage {
   id: number;
   slug: string;
   title: string;
   content: string | null;
-  metadata: Record<string, unknown> | null;
+  template?: string | null;
+  metadata?: Record<string, unknown> | null;
+  sort_order: number;
   is_published: boolean;
+  published_at?: string | null;
 }
 
-export interface AdminMediaItem {
+export interface ApiMedia {
   id: number;
   name: string;
   url: string;
-  type: string;
+  mime_type: string;
   size: number;
+  alt_text?: string | null;
+  title?: string | null;
+  folder?: string;
+  width?: number | null;
+  height?: number | null;
 }
 
-export interface AdminSiteSetting {
-  id: number;
+export interface ApiTranslation {
+  id?: number;
+  locale: 'en' | 'prs' | 'pus' | 'fa' | 'ps';
+  group: string;
   key: string;
   value: string | null;
+}
+
+export interface ApiSetting {
+  id?: number;
+  key: string;
+  value: unknown;
   type: string;
   group: string;
-  label: string | null;
+  label?: string;
   is_public: boolean;
 }
 
 function getApiUrl(path: string): string {
-  if (/^https?:\/\//i.test(path)) return path;
-  return new URL(path.replace(/^\/+/, ''), `${API_BASE_URL.replace(/\/+$/, '')}/`).toString();
-}
-
-function getResponseData<T>(response: unknown, resource: string): T {
-  if (typeof response !== 'object' || response === null || !('data' in response)) {
-    throw new ApiRequestError(`The API returned an invalid ${resource} response.`, 502);
+  if (/^https?:\/\//i.test(path)) {
+    return path;
   }
-  return (response as { data: T }).data;
-}
 
-function getListData<T>(response: unknown, resource: string): T[] {
-  const data = getResponseData<unknown>(response, resource);
-  const items = Array.isArray(data)
-    ? data
-    : typeof data === 'object' && data !== null && 'data' in data
-      ? (data as { data: unknown }).data
-      : null;
-
-  if (!Array.isArray(items)) {
-    throw new ApiRequestError(`The API returned an invalid ${resource} list.`, 502);
-  }
-  return items as T[];
+  return new URL(
+    path.replace(/^\/+/, ''),
+    `${API_BASE_URL.replace(/\/+$/, '')}/`
+  ).toString();
 }
 
 function getXsrfToken(): string | null {
   const xsrfCookie = document.cookie
     .split('; ')
     .find((cookie) => cookie.startsWith('XSRF-TOKEN='));
-  if (!xsrfCookie) return null;
+
+  if (!xsrfCookie) {
+    return null;
+  }
 
   try {
-    return decodeURIComponent(xsrfCookie.slice('XSRF-TOKEN='.length));
+    return decodeURIComponent(
+      xsrfCookie.slice('XSRF-TOKEN='.length)
+    );
   } catch (error) {
     console.error('Unable to decode the Laravel XSRF cookie.', error);
     return null;
   }
 }
 
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+async function request<T>(
+  path: string,
+  init: RequestInit = {}
+): Promise<T> {
   const headers = new Headers(init.headers);
+
   headers.set('Accept', 'application/json');
-  if (init.body && !(init.body instanceof FormData)) headers.set('Content-Type', 'application/json');
+
+  // Do not set Content-Type manually for FormData uploads.
+  if (typeof init.body === 'string') {
+    headers.set('Content-Type', 'application/json');
+  }
 
   const method = (init.method || 'GET').toUpperCase();
+
   if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {
     const xsrfToken = getXsrfToken();
-    if (xsrfToken) headers.set('X-XSRF-TOKEN', xsrfToken);
+
+    if (xsrfToken) {
+      headers.set('X-XSRF-TOKEN', xsrfToken);
+    }
   }
 
   let response: Response;
+
   try {
     response = await fetch(getApiUrl(path), {
       ...init,
@@ -139,30 +187,63 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
       credentials: 'include',
     });
   } catch (error) {
-    console.error(`API request failed before receiving a response: ${method} ${path}`, error);
-    throw new ApiRequestError('Cannot connect to the API. Check the backend URL and CORS configuration.', 0);
+    console.error(
+      `API request failed: ${method} ${path}`,
+      error
+    );
+
+    throw new ApiRequestError(
+      'Cannot connect to the API. Check the backend URL and CORS configuration.',
+      0
+    );
   }
 
   const contentType = response.headers.get('content-type') || '';
   let data: unknown = null;
+
   if (contentType.includes('application/json')) {
     try {
       data = await response.json();
     } catch (error) {
-      console.error(`API returned invalid JSON: ${method} ${path}`, error);
-      throw new ApiRequestError('The API returned an invalid response.', response.status);
+      console.error(
+        `API returned invalid JSON: ${method} ${path}`,
+        error
+      );
+
+      throw new ApiRequestError(
+        'The API returned an invalid response.',
+        response.status
+      );
     }
   }
 
   if (!response.ok) {
-    const responseData = typeof data === 'object' && data !== null ? data as Record<string, unknown> : {};
-    const message = typeof responseData.message === 'string'
-      ? responseData.message
-      : response.status === 401
-        ? 'Your session has expired. Please sign in again.'
-        : response.status === 403
-          ? 'You do not have permission to perform this action.'
-          : `The API request failed (${response.status}).`;
+    const responseData =
+      typeof data === 'object' && data !== null
+        ? data as Record<string, unknown>
+        : {};
+
+    const validationErrors =
+      typeof responseData.errors === 'object' &&
+      responseData.errors !== null
+        ? Object.values(
+            responseData.errors as Record<string, unknown>
+          )
+            .flat()
+            .filter((item): item is string => typeof item === 'string')
+            .join(' ')
+        : '';
+
+    const message =
+      validationErrors ||
+      (typeof responseData.message === 'string'
+        ? responseData.message
+        : response.status === 401
+          ? 'Your session has expired. Please sign in again.'
+          : response.status === 403
+            ? 'You do not have permission to perform this action.'
+            : `The API request failed (${response.status}).`);
+
     throw new ApiRequestError(message, response.status);
   }
 
@@ -171,289 +252,441 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 function parseAuthUser(response: unknown): AuthUser {
   if (typeof response !== 'object' || response === null) {
-    throw new ApiRequestError('The authentication API returned an invalid user.', 502);
+    throw new ApiRequestError(
+      'The authentication API returned an invalid user.',
+      502
+    );
   }
 
   const payload = response as Record<string, unknown>;
-  const candidate = typeof payload.user === 'object' && payload.user !== null
-    ? payload.user as Record<string, unknown>
-    : payload;
 
-  if ((typeof candidate.id !== 'string' && typeof candidate.id !== 'number')
-    || typeof candidate.name !== 'string'
-    || typeof candidate.email !== 'string') {
-    throw new ApiRequestError('The authentication API returned an invalid user.', 502);
+  const candidate =
+    typeof payload.user === 'object' && payload.user !== null
+      ? payload.user as Record<string, unknown>
+      : payload;
+
+  if (
+    (typeof candidate.id !== 'string' &&
+      typeof candidate.id !== 'number') ||
+    typeof candidate.name !== 'string' ||
+    typeof candidate.email !== 'string'
+  ) {
+    throw new ApiRequestError(
+      'The authentication API returned an invalid user.',
+      502
+    );
   }
 
-  const roleSlugs = Array.isArray(candidate.roles)
-    ? candidate.roles.flatMap((role) => {
-      if (typeof role === 'string') return [role];
-      if (typeof role !== 'object' || role === null) return [];
-      const slug = (role as Record<string, unknown>).slug;
-      return typeof slug === 'string' ? [slug] : [];
-    })
+  const roles = Array.isArray(candidate.roles)
+    ? candidate.roles.flatMap((item): string[] => {
+        if (typeof item === 'string') {
+          return [item];
+        }
+
+        if (typeof item === 'object' && item !== null) {
+          const roleItem = item as Record<string, unknown>;
+
+          if (typeof roleItem.slug === 'string') {
+            return [roleItem.slug];
+          }
+
+          if (typeof roleItem.name === 'string') {
+            return [roleItem.name];
+          }
+        }
+
+        return [];
+      })
     : [];
-  const role = typeof candidate.role === 'string'
-    ? candidate.role
-    : roleSlugs.includes('super_admin')
-      ? 'super_admin'
-      : roleSlugs.includes('admin')
-        ? 'admin'
-        : roleSlugs[0];
+
+  const role =
+    typeof candidate.role === 'string'
+      ? candidate.role
+      : roles[0];
 
   return {
     id: candidate.id,
     name: candidate.name,
     email: candidate.email,
     ...(role ? { role } : {}),
-    ...(roleSlugs.length > 0 ? { roles: roleSlugs } : {}),
-    ...(Array.isArray(candidate.permissions) && candidate.permissions.every((permission) => typeof permission === 'string')
-      ? { permissions: candidate.permissions }
+    ...(roles.length > 0 ? { roles } : {}),
+    ...(Array.isArray(candidate.permissions) &&
+    candidate.permissions.every(
+      (permission) => typeof permission === 'string'
+    )
+      ? { permissions: candidate.permissions as string[] }
       : {}),
   };
 }
 
 export const authApi = {
   async login(email: string, password: string): Promise<AuthUser> {
-    await request<void>(AUTH_API.csrfCookie, { method: 'GET', headers: { Accept: 'application/json' } });
+    await request<void>(AUTH_API.csrfCookie, {
+      method: 'GET',
+      headers: {
+        Accept: 'application/json',
+      },
+    });
+
     await request<unknown>(AUTH_API.login, {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     });
+
     return this.currentUser();
   },
 
   async currentUser(): Promise<AuthUser> {
-    return parseAuthUser(await request<unknown>(AUTH_API.user));
+    return parseAuthUser(
+      await request<unknown>(AUTH_API.user)
+    );
   },
 
   async logout(): Promise<void> {
-    await request<void>(AUTH_API.logout, { method: 'POST', body: JSON.stringify({}) });
+    await request<void>(AUTH_API.logout, {
+      method: 'POST',
+      body: JSON.stringify({}),
+    });
   },
 };
 
-function normalizeLocale(language: Language): string {
-  return language === 'prs' ? 'fa' : language === 'pus' ? 'ps' : language;
-}
-
-function flattenTranslations(data: unknown): Record<string, string> {
-  if (typeof data !== 'object' || data === null || Array.isArray(data)) {
-    throw new ApiRequestError('The translations API returned invalid data.', 502);
+// Normalize Laravel paginated and non-paginated responses.
+function getList<T>(response: unknown): T[] {
+  if (Array.isArray(response)) {
+    return response as T[];
   }
 
-  const entries: Record<string, string> = {};
-  for (const [group, values] of Object.entries(data)) {
-    if (typeof values !== 'object' || values === null || Array.isArray(values)) continue;
-    for (const [key, value] of Object.entries(values)) {
-      if (typeof value !== 'string') continue;
-      entries[key.includes('.') ? key : `${group}.${key}`] = value;
+  if (typeof response !== 'object' || response === null) {
+    return [];
+  }
+
+  const payload = response as Record<string, unknown>;
+  const data = payload.data;
+
+  if (Array.isArray(data)) {
+    return data as T[];
+  }
+
+  if (typeof data === 'object' && data !== null) {
+    const nested = (data as Record<string, unknown>).data;
+
+    if (Array.isArray(nested)) {
+      return nested as T[];
     }
   }
-  return entries;
+
+  return [];
 }
 
-export const publicContentApi = {
-  async pages(): Promise<SitePageRecord[]> {
-    return getListData<SitePageRecord>(await request<unknown>('/pages'), 'public pages');
+function getObjectData<T>(response: unknown): T {
+  if (typeof response === 'object' && response !== null) {
+    const payload = response as Record<string, unknown>;
+
+    if (
+      typeof payload.data === 'object' &&
+      payload.data !== null
+    ) {
+      return payload.data as T;
+    }
+  }
+
+  return response as T;
+}
+
+// Admin API: protected by Laravel Sanctum and admin role middleware.
+export const adminApi = {
+  dashboard: {
+    async summary(): Promise<AdminDashboardSummary> {
+      return getObjectData<AdminDashboardSummary>(await request<unknown>(ADMIN_API.dashboard));
+    },
   },
 
-  async translations(language: Language): Promise<Record<string, string>> {
-    const locale = normalizeLocale(language);
-    const response = await request<unknown>(`/translations?locale=${encodeURIComponent(locale)}`);
-    return flattenTranslations(getResponseData<unknown>(response, 'translations'));
+  pages: {
+    async list(): Promise<ApiPage[]> {
+      return getList<ApiPage>(
+        await request<unknown>(`${ADMIN_API.pages}?per_page=100`)
+      );
+    },
+
+    create(data: Partial<ApiPage>): Promise<unknown> {
+      return request(ADMIN_API.pages, {
+        method: 'POST',
+        body: JSON.stringify(data),
+      });
+    },
+
+    update(
+      id: number | string,
+      data: Partial<ApiPage>
+    ): Promise<unknown> {
+      return request(
+        `${ADMIN_API.pages}/${encodeURIComponent(String(id))}`,
+        {
+          method: 'PUT',
+          body: JSON.stringify(data),
+        }
+      );
+    },
+
+    delete(id: number | string): Promise<void> {
+      return request(
+        `${ADMIN_API.pages}/${encodeURIComponent(String(id))}`,
+        { method: 'DELETE' }
+      );
+    },
+  },
+
+  media: {
+    async list(): Promise<ApiMedia[]> {
+      return getList<ApiMedia>(
+        await request<unknown>(`${ADMIN_API.media}?per_page=100`)
+      );
+    },
+
+    async upload(
+      file: File,
+      altText = '',
+      title = '',
+      folder = 'uploads'
+    ): Promise<ApiMedia> {
+      const form = new FormData();
+
+      form.append('file', file);
+      form.append('alt_text', altText);
+      form.append('title', title);
+      form.append('folder', folder);
+
+      const response = await request<unknown>(
+        `${ADMIN_API.media}/upload`,
+        {
+          method: 'POST',
+          body: form,
+        }
+      );
+
+      return getObjectData<ApiMedia>(response);
+    },
+
+    update(
+      id: number | string,
+      data: Partial<ApiMedia>
+    ): Promise<unknown> {
+      return request(
+        `${ADMIN_API.media}/${encodeURIComponent(String(id))}`,
+        {
+          method: 'PUT',
+          body: JSON.stringify(data),
+        }
+      );
+    },
+
+    delete(id: number | string): Promise<void> {
+      return request(
+        `${ADMIN_API.media}/${encodeURIComponent(String(id))}`,
+        { method: 'DELETE' }
+      );
+    },
+  },
+
+  translations: {
+    async list(locale?: string): Promise<ApiTranslation[]> {
+      const query = locale
+        ? `?locale=${encodeURIComponent(locale)}&per_page=500`
+        : '';
+
+      return getList<ApiTranslation>(
+        await request<unknown>(
+          `${ADMIN_API.translations}${query}`
+        )
+      );
+    },
+
+    save(translations: ApiTranslation[]): Promise<unknown> {
+      return request(
+        `${ADMIN_API.translations}/bulk`,
+        {
+          method: 'PUT',
+          body: JSON.stringify({ translations }),
+        }
+      );
+    },
+  },
+
+  settings: {
+    async list(): Promise<ApiSetting[]> {
+      return getList<ApiSetting>(
+        await request<unknown>(ADMIN_API.settings)
+      );
+    },
+
+    save(settings: ApiSetting[]): Promise<unknown> {
+      return request(
+        `${ADMIN_API.settings}/bulk`,
+        {
+          method: 'PUT',
+          body: JSON.stringify({ settings }),
+        }
+      );
+    },
+  },
+};
+
+// Public API: no authentication required.
+export const publicApi = {
+  async pages(): Promise<ApiPage[]> {
+    return getList<ApiPage>(
+      await request<unknown>('/pages')
+    );
+  },
+
+  async page(slug: string): Promise<ApiPage> {
+    return getObjectData<ApiPage>(
+      await request<unknown>(
+        `/pages/${encodeURIComponent(slug)}`
+      )
+    );
+  },
+
+  async translations(locale: string): Promise<unknown> {
+    const backendLocale = locale === 'prs' ? 'fa' : locale === 'pus' ? 'ps' : locale;
+    return getObjectData(
+      await request<unknown>(`/translations?locale=${encodeURIComponent(backendLocale)}`)
+    );
   },
 
   async settings(): Promise<Record<string, unknown>> {
-    const data = getResponseData<unknown>(await request<unknown>('/settings'), 'site settings');
-    if (typeof data !== 'object' || data === null || Array.isArray(data)) {
-      throw new ApiRequestError('The settings API returned invalid data.', 502);
-    }
-    return data as Record<string, unknown>;
+    return getObjectData<Record<string, unknown>>(await request<unknown>('/settings'));
   },
 
-  async submitContact(submission: {
-    name: string;
-    email: string;
-    phone?: string;
-    service?: string;
-    message: string;
-    subscribe_newsletter?: boolean;
-  }): Promise<void> {
-    await request<void>(AUTH_API.csrfCookie, { method: 'GET', headers: { Accept: 'application/json' } });
+  async submitContact(data: { name: string; email: string; message: string; newsletter: boolean }): Promise<void> {
+    await request<void>(AUTH_API.csrfCookie, {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+    });
+
     await request<unknown>('/contact', {
       method: 'POST',
-      body: JSON.stringify(submission),
+      body: JSON.stringify(data),
     });
   },
 };
 
-export const adminApi = {
-  async dashboard(): Promise<AdminDashboardSummary> {
-    return getResponseData<AdminDashboardSummary>(
-      await request<unknown>(ADMIN_API.dashboard),
-      'dashboard',
+export function readAdminPageContent(
+  id: AdminPageId
+): AdminPageContent | null {
+  try {
+    const stored = window.localStorage.getItem(
+      ADMIN_LOCAL_STORAGE.pageDrafts
     );
-  },
 
-  async pages(): Promise<SitePageRecord[]> {
-    return getListData<SitePageRecord>(
-      await request<unknown>(`${ADMIN_API.pages}?per_page=100`),
-      'admin pages',
-    );
-  },
+    if (!stored) return null;
 
-  async savePage(
-    page: Pick<SitePageRecord, 'slug' | 'title' | 'content' | 'metadata' | 'is_published'>,
-    id?: number,
-  ): Promise<SitePageRecord> {
-    const path = id === undefined ? ADMIN_API.pages : ADMIN_API.page(id);
-    const method = id === undefined ? 'POST' : 'PUT';
-    return getResponseData<SitePageRecord>(
-      await request<unknown>(path, { method, body: JSON.stringify(page) }),
-      'page',
-    );
-  },
+    const parsed: unknown = JSON.parse(stored);
 
-  async media(): Promise<AdminMediaItem[]> {
-    const response = await request<unknown>(`${ADMIN_API.media}?per_page=100`);
-    const records = getListData<Record<string, unknown>>(response, 'media');
-    return records.map((item) => {
-      if (typeof item.id !== 'number'
-        || typeof item.name !== 'string'
-        || typeof item.url !== 'string'
-        || typeof item.mime_type !== 'string'
-        || typeof item.size !== 'number') {
-        throw new ApiRequestError('The media API returned an invalid media item.', 502);
-      }
-      return { id: item.id, name: item.name, url: item.url, type: item.mime_type, size: item.size };
-    });
-  },
-
-  async uploadMedia(file: File): Promise<AdminMediaItem> {
-    const formData = new FormData();
-    formData.append('file', file);
-    const item = getResponseData<Record<string, unknown>>(
-      await request<unknown>('/admin/media/upload', { method: 'POST', body: formData }),
-      'media upload',
-    );
-    if (typeof item.id !== 'number'
-      || typeof item.name !== 'string'
-      || typeof item.url !== 'string'
-      || typeof item.mime_type !== 'string'
-      || typeof item.size !== 'number') {
-      throw new ApiRequestError('The media API returned an invalid upload response.', 502);
+    if (typeof parsed !== 'object' || parsed === null) {
+      console.error('Stored admin page drafts have an invalid format.');
+      return null;
     }
-    return { id: item.id, name: item.name, url: item.url, type: item.mime_type, size: item.size };
-  },
 
-  async deleteMedia(id: number): Promise<void> {
-    await request<unknown>(ADMIN_API.mediaItem(id), { method: 'DELETE' });
-  },
+    const storedDrafts = parsed as Record<string, unknown>;
+    const savedPageIds = storedDrafts.savedPageIds;
 
-  async saveSiteImage(assetId: string, file: File): Promise<string> {
-    const uploaded = await this.uploadMedia(file);
-    const settings = await this.settings();
-    const imageSetting = settings.find((setting) => setting.key === 'site_image_overrides');
-    let imageOverrides: Record<string, string> = {};
+    if (
+      Array.isArray(savedPageIds) &&
+      !savedPageIds.includes(id)
+    ) {
+      return null;
+    }
 
-    if (imageSetting?.value) {
-      try {
-        const parsed: unknown = JSON.parse(imageSetting.value);
-        if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)
-          || !Object.values(parsed).every((value) => typeof value === 'string')) {
-          throw new Error('Stored site image overrides have an invalid format.');
+    const draft = storedDrafts[id];
+
+    if (typeof draft !== 'object' || draft === null) {
+      return null;
+    }
+
+    const fields = draft as Record<string, unknown>;
+
+    if (
+      typeof fields.title !== 'string' ||
+      typeof fields.description !== 'string' ||
+      typeof fields.imageUrl !== 'string'
+    ) {
+      return null;
+    }
+
+    return {
+      id,
+      title: fields.title,
+      description: fields.description,
+      imageUrl: fields.imageUrl,
+    };
+  } catch (error) {
+    console.error(
+      'Unable to read admin page content from browser storage.',
+      error
+    );
+
+    return null;
+  }
+}
+
+export function readAdminMedia(): AdminMediaItem[] {
+  try {
+    const stored = window.localStorage.getItem(
+      ADMIN_LOCAL_STORAGE.media
+    );
+
+    if (!stored) return [];
+
+    const parsed: unknown = JSON.parse(stored);
+
+    if (
+      !Array.isArray(parsed) ||
+      !parsed.every((item): item is AdminMediaItem => {
+        if (typeof item !== 'object' || item === null) {
+          return false;
         }
-        imageOverrides = parsed as Record<string, string>;
-      } catch (error) {
-        console.error('Unable to parse site image overrides from the API.', error);
-        throw new ApiRequestError('Stored site image overrides have an invalid format.', 502);
-      }
+
+        const media = item as Record<string, unknown>;
+
+        return (
+          typeof media.id === 'string' &&
+          typeof media.name === 'string' &&
+          typeof media.url === 'string' &&
+          typeof media.type === 'string' &&
+          typeof media.size === 'number'
+        );
+      })
+    ) {
+      console.error('Stored admin media has an invalid format.');
+      return [];
     }
 
-    imageOverrides[assetId] = uploaded.url;
-    await this.saveSettings([{
-      key: 'site_image_overrides',
-      value: JSON.stringify(imageOverrides),
-      type: 'json',
-      group: 'site',
-      label: 'Site image overrides',
-      is_public: true,
-    }]);
-    return uploaded.url;
-  },
+    return parsed;
+  } catch (error) {
+    console.error(
+      'Unable to read admin media from browser storage.',
+      error
+    );
 
-  async removeSiteImage(assetId: string): Promise<void> {
-    const settings = await this.settings();
-    const imageSetting = settings.find((setting) => setting.key === 'site_image_overrides');
-    if (!imageSetting?.value) return;
+    return [];
+  }
+}
 
-    let imageOverrides: Record<string, string>;
-    try {
-      const parsed: unknown = JSON.parse(imageSetting.value);
-      if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)
-        || !Object.values(parsed).every((value) => typeof value === 'string')) {
-        throw new Error('Stored site image overrides have an invalid format.');
-      }
-      imageOverrides = parsed as Record<string, string>;
-    } catch (error) {
-      console.error('Unable to parse site image overrides from the API.', error);
-      throw new ApiRequestError('Stored site image overrides have an invalid format.', 502);
-    }
+export function writeAdminMedia(media: AdminMediaItem[]): void {
+  const totalBytes = media.reduce(
+    (total, item) => total + item.size,
+    0
+  );
 
-    delete imageOverrides[assetId];
-    await this.saveSettings([{
-      key: 'site_image_overrides',
-      value: JSON.stringify(imageOverrides),
-      type: 'json',
-      group: 'site',
-      label: 'Site image overrides',
-      is_public: true,
-    }]);
-  },
+  if (totalBytes > MAX_ADMIN_MEDIA_BYTES) {
+    throw new Error(
+      'The local admin media storage limit has been reached.'
+    );
+  }
 
-  async saveTranslations(language: Language, entries: Record<string, string>): Promise<void> {
-    const translations = Object.entries(entries).map(([key, value]) => ({
-      locale: normalizeLocale(language),
-      group: 'site',
-      key,
-      value,
-    }));
-    await request<unknown>(ADMIN_API.translationsBulk, {
-      method: 'PUT',
-      body: JSON.stringify({ translations }),
-    });
-  },
-
-  async settings(): Promise<AdminSiteSetting[]> {
-    const response = await request<unknown>(ADMIN_API.settings);
-    const items = getListData<Record<string, unknown>>(response, 'admin settings');
-    return items.map((item) => {
-      if (typeof item.id !== 'number' || typeof item.key !== 'string') {
-        throw new ApiRequestError('The settings API returned an invalid setting.', 502);
-      }
-      return {
-        id: item.id,
-        key: item.key,
-        value: typeof item.value === 'string' ? item.value : null,
-        type: typeof item.type === 'string' ? item.type : 'text',
-        group: typeof item.group === 'string' ? item.group : 'general',
-        label: typeof item.label === 'string' ? item.label : null,
-        is_public: item.is_public === true,
-      };
-    });
-  },
-
-  async saveSettings(settings: Array<{
-    key: string;
-    value: string;
-    type: string;
-    group: string;
-    label: string;
-    is_public: boolean;
-  }>): Promise<void> {
-    await request<unknown>(ADMIN_API.settingsBulk, {
-      method: 'PUT',
-      body: JSON.stringify({ settings }),
-    });
-  },
-};
+  window.localStorage.setItem(
+    ADMIN_LOCAL_STORAGE.media,
+    JSON.stringify(media)
+  );
+}

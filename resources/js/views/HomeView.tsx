@@ -5,7 +5,7 @@ import { AnimatedCounter, formatLocalizedNumber } from '../components/AnimatedCo
 import { motion, AnimatePresence, useScroll, useTransform, useSpring } from 'motion/react';
 import { SiteIcon, type SiteIconName } from '../components/SiteIcon';
 import { SiteImage } from '../components/SiteImage';
-import { publicContentApi } from '../API';
+import { readAdminPageContent } from '../API';
 
 // Local Image Imports
 import founderImg from '../assets/images/founder.jpg';
@@ -50,8 +50,8 @@ const StepCard: React.FC<StepCardProps> = ({ step, index, isRtl }) => {
 };
 
 export const HomeView: React.FC = () => {
-  const { t, isRtl, language, openConsultationModal, pageContent } = useApp();
-  const homeContent = pageContent.home;
+  const { t, isRtl, language, openConsultationModal, pageOverrides } = useApp();
+  const homeContent = pageOverrides.home ?? readAdminPageContent('home');
 
   // Scroll logic for the text-fill animation in About Section
   const aboutSectionRef = useRef<HTMLElement>(null);
@@ -143,7 +143,7 @@ export const HomeView: React.FC = () => {
         };
     }
   };
-  const strategyTitle = { normal: '', highlight: t.strategyGrid.title };
+  const strategyTitle = getStrategyTitle();
 
   const getStoryTitle = () => {
     switch (language) {
@@ -165,7 +165,7 @@ export const HomeView: React.FC = () => {
         };
     }
   };
-  const storyTitle = { normal: '', highlight: t.story.title };
+  const storyTitle = getStoryTitle();
 
   const getServicesTitle = () => {
     switch (language) {
@@ -187,7 +187,7 @@ export const HomeView: React.FC = () => {
         };
     }
   };
-  const servicesTitle = { normal: '', highlight: t.servicesExplorer.title };
+  const servicesTitle = getServicesTitle();
 
   const getTeamTitle = () => {
     switch (language) {
@@ -209,7 +209,7 @@ export const HomeView: React.FC = () => {
         };
     }
   };
-  const teamTitle = { normal: '', highlight: t.teamCarousel.title };
+  const teamTitle = getTeamTitle();
 
   // Interactive States
   const [activeServiceTab, setActiveServiceTab] = useState<ServiceTab>('brand');
@@ -258,31 +258,14 @@ export const HomeView: React.FC = () => {
   // Lead Form State
   const [leadForm, setLeadForm] = useState({ fullName: '', email: '', message: '', newsletter: true });
   const [leadSubmitted, setLeadSubmitted] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submissionError, setSubmissionError] = useState<string | null>(null);
 
-  const handleLeadSubmit = async (e: React.FormEvent) => {
+  const handleLeadSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
-    setSubmissionError(null);
-    try {
-      await publicContentApi.submitContact({
-        name: leadForm.fullName,
-        email: leadForm.email,
-        message: leadForm.message,
-        subscribe_newsletter: leadForm.newsletter,
-      });
-      setLeadSubmitted(true);
-      setTimeout(() => {
-        setLeadSubmitted(false);
-        setLeadForm({ fullName: '', email: '', message: '', newsletter: true });
-      }, 4500);
-    } catch (error) {
-      console.error('Unable to submit the home page contact form to the backend.', error);
-      setSubmissionError(t.contact.submissionError);
-    } finally {
-      setIsSubmitting(false);
-    }
+    setLeadSubmitted(true);
+    setTimeout(() => {
+      setLeadSubmitted(false);
+      setLeadForm({ fullName: '', email: '', message: '', newsletter: true });
+    }, 4000);
   };
 
   const getServiceData = () => {
@@ -293,7 +276,7 @@ export const HomeView: React.FC = () => {
           desc: t.servicesExplorer.brandDesc,
           bullets: t.servicesExplorer.brandBullets,
           icon: 'polyline' as const,
-          chips: t.servicesExplorer.brandBullets,
+          chips: ['Logo design', 'Typography & Color Systems', 'Social Media Visuals', 'Marketing Creatives'],
         };
       case 'web':
         return {
@@ -301,7 +284,7 @@ export const HomeView: React.FC = () => {
           desc: t.servicesExplorer.webDesc,
           bullets: t.servicesExplorer.webBullets,
           icon: 'web' as const,
-          chips: t.servicesExplorer.webBullets,
+          chips: ['Vite & Next.js', 'High-Converting Layouts', 'UX/UI Engineering', 'Optimized Performance'],
         };
       case 'seo':
         return {
@@ -309,7 +292,7 @@ export const HomeView: React.FC = () => {
           desc: t.servicesExplorer.seoDesc,
           bullets: t.servicesExplorer.seoBullets,
           icon: 'search' as const,
-          chips: t.servicesExplorer.seoBullets,
+          chips: ['Google Rank Optimization', 'Keyword Strategy', 'Technical Audits', 'Local SEO & Maps'],
         };
       case 'ads':
         return {
@@ -317,7 +300,7 @@ export const HomeView: React.FC = () => {
           desc: t.servicesExplorer.adsDesc,
           bullets: t.servicesExplorer.adsBullets,
           icon: 'campaign' as const,
-          chips: t.servicesExplorer.adsBullets,
+          chips: ['Meta Ads Manager', 'Google Search Ads', 'Retargeting Funnels', 'A/B Creative Testing'],
         };
       case 'social':
         return {
@@ -325,7 +308,7 @@ export const HomeView: React.FC = () => {
           desc: t.servicesExplorer.socialDesc,
           bullets: t.servicesExplorer.socialBullets,
           icon: 'forum' as const,
-          chips: t.servicesExplorer.socialBullets,
+          chips: ['Content Production', 'Audience Growth', 'Community Building', 'Analytics Reports'],
         };
     }
   };
@@ -348,12 +331,6 @@ export const HomeView: React.FC = () => {
       role: t.teamCarousel.m3Role,
       img: growthLeadImg,
     },
-  ];
-
-  const googleReviews = [
-    { name: t.googleReviews.r1Name, text: t.googleReviews.r1Text, time: t.googleReviews.r1Time },
-    { name: t.googleReviews.r2Name, text: t.googleReviews.r2Text, time: t.googleReviews.r2Time },
-    { name: t.googleReviews.r3Name, text: t.googleReviews.r3Text, time: t.googleReviews.r3Time },
   ];
 
   const touchStartX = useRef<number | null>(null);
@@ -417,16 +394,14 @@ export const HomeView: React.FC = () => {
           {/* Centered H1: "Full-Service Digital Solutions To Get You More Leads & Growth" */}
           <ScrollReveal variant="fade-up" delay={0.1}>
             <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold text-[#0B1F3A] dark:text-white tracking-tight leading-[1.1] mb-8 max-w-5xl">
-              {language === 'en' && homeContent?.title
-                ? homeContent.title
-                : <>{t.hero.headlinePart1} <span className="bg-gradient-to-r from-[#0B1F3A] via-[#0B1F3A] to-[#00F5D4] dark:from-[#00F5D4] dark:via-[#00D7BB] dark:to-[#00F5D4] bg-clip-text text-transparent">{t.hero.headlineHighlight}</span></>}
+              {homeContent?.title || <>Full-Service <span className="bg-gradient-to-r from-[#0B1F3A] via-[#0B1F3A] to-[#00F5D4] dark:from-[#00F5D4] dark:via-[#00D7BB] dark:to-[#00F5D4] bg-clip-text text-transparent">Digital Solutions</span> To Get You More Leads & Growth</>}
             </h1>
           </ScrollReveal>
 
           {/* Short muted paragraph below */}
           <ScrollReveal variant="fade-up" delay={0.2}>
             <p className="text-base sm:text-lg text-slate-600 dark:text-slate-400 max-w-[600px] leading-relaxed mb-10">
-              {language === 'en' ? homeContent?.description || t.hero.description1 : t.hero.description1}
+              {homeContent?.description || t.hero.description1}
             </p>
           </ScrollReveal>
 
@@ -440,7 +415,7 @@ export const HomeView: React.FC = () => {
               onClick={openConsultationModal}
               className="px-8 py-4 bg-[#0B1F3A] dark:bg-[#00F5D4] hover:bg-[#172B52] dark:hover:bg-[#00F5D4] text-white dark:text-[#0B1F3A] font-bold rounded-full transition-all duration-300 shadow-xl hover:shadow-[#00F5D4]/20 cursor-pointer text-sm sm:text-base transform active:scale-95"
             >
-              {t.hero.bookConsultation}
+              Get a Free Consultation
             </button>
           </ScrollReveal>
         </div>
@@ -998,7 +973,7 @@ export const HomeView: React.FC = () => {
                 <SiteIcon key={s} name="star" className="fill-1" />
               ))}
             </div>
-            <h4 className="text-lg font-extrabold text-[#0B1F3A] dark:text-white">{t.googleReviews.reviewsCount}</h4>
+            <h4 className="text-lg font-extrabold text-[#0B1F3A] dark:text-white">15 Google reviews</h4>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed max-w-xs">
               Direct and unfiltered client feedback vetted through independent business registries.
             </p>
@@ -1006,7 +981,7 @@ export const HomeView: React.FC = () => {
               onClick={openConsultationModal}
               className="px-4 py-2 text-xs font-bold rounded-full border border-[#DCE9FF] dark:border-white/15 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:border-[#00F5D4] transition-colors cursor-pointer"
             >
-              {t.googleReviews.writeReview}
+              Write a review
             </button>
           </div>
 
@@ -1019,7 +994,12 @@ export const HomeView: React.FC = () => {
             <div className="flex gap-6 animate-marquee-left hover:[animation-play-state:paused]">
               
               {/* Reviews cards */}
-              {googleReviews.map((rev, idx) => (
+              {[
+                { name: 'Ahmad Seyar', r: '5★', t: 'Excellent software engineering and design.' },
+                { name: 'Sarah Miller', r: '5★', t: 'Our inquiries quadrupled in under three months.' },
+                { name: 'David Koenig', r: '5★', t: 'Extremely direct, fast, and structured workflow.' },
+                { name: 'Sediqi Khan', r: '5★', t: 'Flawless localized strategy for e-commerce growth.' },
+              ].map((rev, idx) => (
                 <div
                   key={idx}
                   className="w-[280px] p-6 rounded-2xl bg-white dark:bg-[#0B1F3A] border border-[#DCE9FF] dark:border-white/5 shadow-lg flex flex-col justify-between shrink-0"
@@ -1027,24 +1007,29 @@ export const HomeView: React.FC = () => {
                   <div>
                     <div className="flex justify-between items-center mb-3">
                       <span className="text-xs font-extrabold text-[#0B1F3A] dark:text-white">{rev.name}</span>
-                      <span className="text-[10px] text-slate-500 dark:text-slate-400">{rev.time}</span>
+                      <span className="text-[10px] text-slate-500 dark:text-slate-400">2 weeks ago</span>
                     </div>
                     <div className="text-yellow-400 text-xs flex gap-0.5 mb-3">
                       ★★★★★
                     </div>
                     <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-3">
-                      "{rev.text}"
+                      "{rev.t}"
                     </p>
                   </div>
                   <div className="mt-4 pt-3 border-t border-[#DCE9FF] dark:border-white/5 flex justify-between items-center">
-                    <span className="text-[10px] font-mono tracking-widest text-[#00F5D4]">{t.googleReviews.verifiedUser}</span>
+                    <span className="text-[10px] font-mono tracking-widest text-[#00F5D4]">GOOGLE USER</span>
                     <SiteIcon name="check_circle" className="text-sm text-slate-500 dark:text-slate-400" />
                   </div>
                 </div>
               ))}
 
               {/* Duplicate reviews cards for marquee */}
-              {googleReviews.map((rev, idx) => (
+              {[
+                { name: 'Ahmad Seyar', r: '5★', t: 'Excellent software engineering and design.' },
+                { name: 'Sarah Miller', r: '5★', t: 'Our inquiries quadrupled in under three months.' },
+                { name: 'David Koenig', r: '5★', t: 'Extremely direct, fast, and structured workflow.' },
+                { name: 'Sediqi Khan', r: '5★', t: 'Flawless localized strategy for e-commerce growth.' },
+              ].map((rev, idx) => (
                 <div
                   key={`dup-${idx}`}
                   className="w-[280px] p-6 rounded-2xl bg-white dark:bg-[#0B1F3A] border border-[#DCE9FF] dark:border-white/5 shadow-lg flex flex-col justify-between shrink-0"
@@ -1052,17 +1037,17 @@ export const HomeView: React.FC = () => {
                   <div>
                     <div className="flex justify-between items-center mb-3">
                       <span className="text-xs font-extrabold text-white">{rev.name}</span>
-                      <span className="text-[10px] text-slate-500 dark:text-slate-400">{rev.time}</span>
+                      <span className="text-[10px] text-slate-500 dark:text-slate-400">2 weeks ago</span>
                     </div>
                     <div className="text-yellow-400 text-xs flex gap-0.5 mb-3">
                       ★★★★★
                     </div>
                     <p className="text-xs text-slate-400 leading-relaxed line-clamp-3">
-                      "{rev.text}"
+                      "{rev.t}"
                     </p>
                   </div>
                   <div className="mt-4 pt-3 border-t border-white/5 flex justify-between items-center">
-                    <span className="text-[10px] font-mono tracking-widest text-[#00F5D4]">{t.googleReviews.verifiedUser}</span>
+                    <span className="text-[10px] font-mono tracking-widest text-[#00F5D4]">GOOGLE USER</span>
                     <SiteIcon name="check_circle" className="text-sm text-slate-500 dark:text-slate-400" />
                   </div>
                 </div>
@@ -1314,14 +1299,14 @@ export const HomeView: React.FC = () => {
           <div id="contact" className="lg:col-span-5 bg-white dark:bg-[#0B1F3A] border border-[#DCE9FF] dark:border-white/10 p-8 sm:p-10 rounded-3xl shadow-2xl relative">
             <div className="absolute -top-3 left-6 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[10px] text-emerald-400 font-extrabold flex items-center gap-1.5 shadow-md">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span>{t.faqs.formResponseTime}</span>
+              <span>Response time: 1 hour</span>
             </div>
 
-            <h3 className="text-2xl font-extrabold text-[#0B1F3A] dark:text-white mt-2 mb-6">{t.faqs.formTitle}</h3>
+            <h3 className="text-2xl font-extrabold text-[#0B1F3A] dark:text-white mt-2 mb-6">Tell details about your project</h3>
 
             {leadSubmitted ? (
               <div className="p-6 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-sm font-bold text-center">
-                ✓ {t.contact.submissionSuccess}
+                ✓ Thank you! Our strategy team will contact you within 1 hour.
               </div>
             ) : (
               <form onSubmit={handleLeadSubmit} className="space-y-6">
@@ -1367,19 +1352,16 @@ export const HomeView: React.FC = () => {
                     className="rounded text-[#00F5D4] bg-slate-100 dark:bg-slate-800 border-[#DCE9FF] dark:border-white/10"
                   />
                   <label htmlFor="subscribeNews" className="text-xs text-slate-600 dark:text-slate-400 cursor-pointer">
-                    {t.faqs.subscribeNews}
+                    Subscribe to Newsletter
                   </label>
                 </div>
 
-                {submissionError && <p role="alert" className="text-sm font-semibold text-red-600 dark:text-red-400">{submissionError}</p>}
-
                 <button
                   type="submit"
-                  disabled={isSubmitting}
-                  className="w-full py-4 bg-[#0B1F3A] dark:bg-[#00F5D4] hover:bg-[#172B52] dark:hover:bg-[#00F5D4] text-white dark:text-[#0B1F3A] font-bold text-sm rounded-full shadow-lg flex items-center justify-center gap-2 cursor-pointer transition-all disabled:cursor-wait disabled:opacity-60"
+                  className="w-full py-4 bg-[#0B1F3A] dark:bg-[#00F5D4] hover:bg-[#172B52] dark:hover:bg-[#00F5D4] text-white dark:text-[#0B1F3A] font-bold text-sm rounded-full shadow-lg flex items-center justify-center gap-2 cursor-pointer transition-all"
                 >
                   <SiteIcon name="arrow_outward" className="text-sm bg-white/10 rounded-full p-0.5" />
-                  <span>{t.faqs.submitNow}</span>
+                  <span>Submit now</span>
                 </button>
               </form>
             )}
@@ -1394,12 +1376,14 @@ export const HomeView: React.FC = () => {
               </span>
             </div>
 
-            <h2 className="text-3xl sm:text-5xl font-extrabold text-[#0B1F3A] dark:text-white tracking-tight">{t.faqs.title}</h2>
+            <h2 className="text-3xl sm:text-5xl font-extrabold text-[#0B1F3A] dark:text-white tracking-tight">
+              Learn more from FAQs
+            </h2>
 
             {/* Category tabs use the brand color for the active state */}
             <div className="flex border-b border-[#DCE9FF] dark:border-white/10 w-full mb-8">
               <button className="px-4 py-2.5 text-xs font-bold text-[#0B1F3A] dark:text-white uppercase tracking-widest border-b-2 border-[#0B1F3A] dark:border-[#00F5D4] transition-all cursor-pointer">
-                {t.faqs.categoryTab}
+                General Ask
               </button>
             </div>
 
@@ -1468,40 +1452,40 @@ export const HomeView: React.FC = () => {
                 Hamrah<span className="text-[#0B1F3A] dark:text-[#00F5D4]">Tech</span>
               </span>
               <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed max-w-sm">
-                {t.footer.bio}
+                A highly premium, full-service digital agency delivering high-performance web engineering and localized conversion marketing strategy.
               </p>
             </div>
 
             {/* Quick Links */}
             <div className="lg:col-span-2 space-y-3 text-left">
               <h4 className="text-xs font-bold text-slate-800 dark:text-slate-300 uppercase tracking-widest">
-                {t.footer.quickLinks}
+                Quick Links
               </h4>
               <ul className="space-y-2 text-xs text-slate-500 dark:text-slate-400 font-semibold">
-                <li><a href="#hero" className="hover:text-[#00F5D4] transition-colors">{t.nav.home}</a></li>
-                <li><a href="#about" className="hover:text-[#00F5D4] transition-colors">{t.nav.aboutUs}</a></li>
-                <li><a href="#services" className="hover:text-[#00F5D4] transition-colors">{t.nav.services}</a></li>
-                <li><a href="#faqs" className="hover:text-[#00F5D4] transition-colors">{t.nav.faqs}</a></li>
-                <li><a href="#contact" className="hover:text-[#00F5D4] transition-colors">{t.nav.contact}</a></li>
-                <li><a href="/gallery" className="hover:text-[#00F5D4] transition-colors">{t.nav.gallery}</a></li>
+                <li><a href="#hero" className="hover:text-[#00F5D4] transition-colors">Home</a></li>
+                <li><a href="#about" className="hover:text-[#00F5D4] transition-colors">About us</a></li>
+                <li><a href="#services" className="hover:text-[#00F5D4] transition-colors">Services</a></li>
+                <li><a href="#faqs" className="hover:text-[#00F5D4] transition-colors">FAQ's</a></li>
+                <li><a href="#contact" className="hover:text-[#00F5D4] transition-colors">Contact</a></li>
+                <li><a href="#hero" className="hover:text-[#00F5D4] transition-colors">Blogs</a></li>
               </ul>
             </div>
 
             {/* All Pages */}
             <div className="lg:col-span-2 space-y-3 text-left">
               <h4 className="text-xs font-bold text-slate-800 dark:text-slate-300 uppercase tracking-widest">
-                {t.footer.allPages}
+                All Pages
               </h4>
               <ul className="space-y-2 text-xs text-slate-500 dark:text-slate-400 font-semibold">
-                <li><a href="#faqs" className="hover:text-[#00F5D4] transition-colors">{t.footer.privacyPolicy}</a></li>
-                <li><a href="#faqs" className="hover:text-[#00F5D4] transition-colors">{t.footer.termsOfService}</a></li>
+                <li><a href="#faqs" className="hover:text-[#00F5D4] transition-colors">Privacy Policy</a></li>
+                <li><a href="#faqs" className="hover:text-[#00F5D4] transition-colors">Terms & Condition</a></li>
               </ul>
             </div>
 
             {/* Social Media column with circular icon buttons */}
             <div className="lg:col-span-3 space-y-3 text-left">
               <h4 className="text-xs font-bold text-slate-800 dark:text-slate-300 uppercase tracking-widest">
-                {t.footer.socialMedia}
+                Social Media
               </h4>
               <div className="flex items-center gap-3 pt-2">
                 {['Instagram', 'LinkedIn', 'Facebook', 'TikTok', 'X'].map((social) => (
@@ -1525,7 +1509,7 @@ export const HomeView: React.FC = () => {
                 <SiteIcon name="location_on" className="text-sm" />
               </div>
               <div>
-                <p className="text-slate-500 uppercase tracking-widest text-[9px] font-bold">{t.footer.officeAddress}</p>
+                <p className="text-slate-500 uppercase tracking-widest text-[9px] font-bold">Office Address</p>
                 <p className="text-[#0B1F3A] dark:text-white mt-0.5">{t.contact.addressVal}</p>
               </div>
             </div>
@@ -1535,7 +1519,7 @@ export const HomeView: React.FC = () => {
                 <SiteIcon name="support_agent" className="text-sm" />
               </div>
               <div>
-                <p className="text-slate-500 uppercase tracking-widest text-[9px] font-bold">{t.footer.support247}</p>
+                <p className="text-slate-500 uppercase tracking-widest text-[9px] font-bold">24/7 Support</p>
                 <p className="text-[#0B1F3A] dark:text-white mt-0.5">{t.contact.phoneVal} · {t.contact.emailVal}</p>
               </div>
             </div>
@@ -1545,7 +1529,7 @@ export const HomeView: React.FC = () => {
                 <SiteIcon name="schedule" className="text-sm" />
               </div>
               <div>
-                <p className="text-slate-500 uppercase tracking-widest text-[9px] font-bold">{t.footer.businessHours}</p>
+                <p className="text-slate-500 uppercase tracking-widest text-[9px] font-bold">Business Hours</p>
                 <p className="text-[#0B1F3A] dark:text-white mt-0.5">{t.contact.hoursVal}</p>
               </div>
             </div>
@@ -1553,7 +1537,7 @@ export const HomeView: React.FC = () => {
 
           {/* Bottom copyright line */}
           <div className="pt-8 text-center text-xs text-slate-500 font-bold">
-            <p>{t.footer.copyright}</p>
+            <p>© {new Date().getFullYear()} Hamrah Tech. All rights reserved.</p>
           </div>
 
         </div>

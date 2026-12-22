@@ -2,9 +2,11 @@ import React, { useRef, useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import { motion, useScroll, useSpring, useTransform } from 'motion/react';
 import { ScrollReveal, StaggerContainer, StaggerItem } from '../components/ScrollReveal';
+import { AnimatedCounter } from '../components/AnimatedCounter';
 import { Footer } from '../components/Footer';
 import { SiteIcon } from '../components/SiteIcon';
 import { SiteImage } from '../components/SiteImage';
+import { readAdminPageContent } from '../API';
 
 // Image Imports matching existing project assets
 import founderImg from '../assets/images/founder.jpg';
@@ -16,8 +18,8 @@ import collageTeamImg from '../assets/images/team_meeting.jpg';
 import collageDesignImg from '../assets/images/design_sketch.jpg';
 
 export const AboutView: React.FC = () => {
-  const { language, isRtl, openConsultationModal, t, pageContent } = useApp();
-  const aboutContent = pageContent['about-us'];
+  const { language, isRtl, openConsultationModal, t, pageOverrides } = useApp();
+  const aboutContent = pageOverrides.about ?? readAdminPageContent('about');
   
   // Timeline scroll progress
   const timelineRef = useRef<HTMLDivElement>(null);
@@ -85,11 +87,11 @@ export const AboutView: React.FC = () => {
   ];
 
   const storyItems = [
-    { year: t.timeline.node1Year, title: t.timeline.node1Title, desc: t.timeline.node1Desc },
-    { year: t.timeline.node2Year, title: t.timeline.node2Title, desc: t.timeline.node2Desc },
-    { year: t.timeline.node3Year, title: t.timeline.node3Title, desc: t.timeline.node3Desc },
-    { year: t.timeline.node4Year, title: t.timeline.node4Title, desc: t.timeline.node4Desc },
-    { year: t.timeline.node5Year, title: t.timeline.node5Title, desc: t.timeline.node5Desc },
+    { year: '2018', title: language === 'prs' ? 'ورود به بازار کار' : language === 'pus' ? 'مارکیټ ته ننوتل' : 'Arriving in the Market', desc: language === 'prs' ? 'شروع به عنوان متخصصین زیرساخت دیجیتال و شناسایی نیازهای اصلی بازار.' : language === 'pus' ? 'د ډیجیټل بنسټیزو کارونو پیلول او د بازار د اړتیاوو پېژندل.' : 'Starting as specialized digital infrastructure technicians, identifying core technological gaps in emerging regional markets.' },
+    { year: '2021', title: language === 'prs' ? 'راه‌اندازی اولین کسب‌وکار' : language === 'pus' ? 'لومړۍ سوداګري پیلول' : 'First Business Launched', desc: language === 'prs' ? 'ایجاد سیستم مشاوره‌ای و تحویل موفقیت‌آمیز اولین پلتفرم‌های شرکتی.' : language === 'pus' ? 'د مشورې سیسټم جوړول او د لومړنیو ۵۰ شرکتونو لپاره د پلتفارمونو سپارل.' : 'Establishing the foundational consultation framework, successfully delivering the first 50 enterprise client platforms.' },
+    { year: '2022', title: language === 'prs' ? 'درک دیجیتال مارکتینگ' : language === 'pus' ? 'د ډیجیټل مارکیټینګ درک' : 'The Digital Marketing Realization', desc: language === 'prs' ? 'تلفیق سئو پربازده و تبلیغات هدفمند با مهندسی نرم‌افزار پیشرفته.' : language === 'pus' ? 'د SEO او مؤثرو اعلاناتو یوځای کول د پرمختللې سافټویر مهندسۍ سره.' : 'Integrating high-converting search optimization and Meta/Google performance ads with elite software development.' },
+    { year: '2022', title: language === 'prs' ? 'شکل‌گیری تیم اصلی' : language === 'pus' ? 'د اصلي ټیم جوړېدل' : 'The Team Comes Together', desc: language === 'prs' ? 'جذب معماران برتر نرم‌افزار و طراحان خلاق برای ارائه بهترین کیفیت.' : language === 'pus' ? 'د غوره سافټویر معمارانو او نوښتګرو ډیزاینرانو راټولول.' : 'Recruiting top-tier software architects and creative directors, forming a unified powerhouse of engineering and design.' },
+    { year: language === 'prs' ? 'امروز' : language === 'pus' ? 'نن ورځ' : 'Today', title: language === 'prs' ? 'تولد همراه تک' : language === 'pus' ? 'د همراه تک زیږیدنه' : 'Hamrah Tech Is Born', desc: language === 'prs' ? 'فعالیت به عنوان آژانس پیشرو در ارائه راهکارهای دیجیتال با بالاترین سرعت و بازدهی.' : language === 'pus' ? 'د لوړ سرعت او مؤثرو ډیجیټل خدماتو مخکښ اژانس.' : 'Operating as a premier full-service digital agency powering modern brands with sub-second performance and verified ROI.' },
   ];
 
   const SectionDivider = () => (
@@ -122,11 +124,11 @@ export const AboutView: React.FC = () => {
             </div>
 
             <h2 className="text-3xl sm:text-5xl font-extrabold text-[#0B1F3A] dark:text-white tracking-tight leading-[1.15]">
-              {language === 'en' && aboutContent?.title ? aboutContent.title : t.aboutUs.title}
+              {aboutContent?.title || t.aboutUs.title}
             </h2>
 
             <p className="text-base text-slate-600 dark:text-slate-300 leading-relaxed font-light">
-              {language === 'en' ? aboutContent?.description || t.aboutUs.desc1 : t.aboutUs.desc1}
+              {aboutContent?.description || t.aboutUs.desc1}
             </p>
 
             <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed font-light">
@@ -153,8 +155,8 @@ export const AboutView: React.FC = () => {
                 </div>
 
                 <div className="text-left">
-                  <p className="text-xs font-bold text-[#0B1F3A] dark:text-white leading-none mb-1">{t.teamCarousel.m2Name}</p>
-                  <p className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">{t.teamCarousel.m2Role}</p>
+                  <p className="text-xs font-bold text-[#0B1F3A] dark:text-white leading-none mb-1">Ali Rahimi</p>
+                  <p className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">CEO</p>
                 </div>
               </div>
 
@@ -323,23 +325,23 @@ export const AboutView: React.FC = () => {
           <ScrollReveal variant="fade-left" className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-3 gap-6">
             <div className="bg-white dark:bg-[#0B1F3A] border border-[#DCE9FF] dark:border-white/10 rounded-2xl p-6 text-center flex flex-col justify-center shadow-xl">
               <div className="text-3xl sm:text-4xl font-extrabold text-[#0B1F3A] dark:text-white mb-2 tabular-nums">
-                {t.aboutUs.recognitionStatOneValue}{t.aboutUs.recognitionStatOneSuffix}
+                <AnimatedCounter end={2} suffix="%" />
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider">{t.aboutUs.recognitionStatOneLabel}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider">Google Partners Worldwide</p>
             </div>
 
             <div className="bg-white dark:bg-[#0B1F3A] border border-[#DCE9FF] dark:border-white/10 rounded-2xl p-6 text-center flex flex-col justify-center shadow-xl">
               <div className="text-3xl sm:text-4xl font-extrabold text-[#0B1F3A] dark:text-white mb-2 tabular-nums">
-                {t.aboutUs.recognitionStatTwoValue}
+                <AnimatedCounter end={2018} />
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider">{t.aboutUs.recognitionStatTwoLabel}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider">Year Founded</p>
             </div>
 
             <div className="bg-white dark:bg-[#0B1F3A] border border-[#DCE9FF] dark:border-white/10 rounded-2xl p-6 text-center flex flex-col justify-center shadow-xl">
               <div className="text-3xl sm:text-4xl font-extrabold text-[#0B1F3A] dark:text-white mb-2 tabular-nums">
-                {t.aboutUs.recognitionStatThreeValue}
+                <AnimatedCounter end={1} />
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider">{t.aboutUs.recognitionStatThreeLabel}</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider">Co-Founders, One Vision</p>
             </div>
           </ScrollReveal>
 
@@ -373,10 +375,10 @@ export const AboutView: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {[
-              { title: t.servicesExplorer.webTitle, img: portfolioImg, pills: t.servicesExplorer.webBullets.slice(0, 2) },
-              { title: t.servicesExplorer.brandTitle, img: collageDesignImg, pills: t.servicesExplorer.brandBullets.slice(0, 2) },
-              { title: t.servicesExplorer.adsTitle, img: insightsImg, pills: t.servicesExplorer.adsBullets.slice(0, 2) },
-              { title: t.servicesExplorer.socialTitle, img: collageTeamImg, pills: t.servicesExplorer.socialBullets.slice(0, 2) },
+              { title: t.servicesExplorer.webTitle || 'Web Design & Development', img: portfolioImg, pills: ['Web design', 'Portfolio'] },
+              { title: t.servicesExplorer.brandTitle || 'Brand Identity & Strategy', img: collageDesignImg, pills: ['Branding', 'Graphics'] },
+              { title: t.servicesExplorer.adsTitle || 'Google & Meta Ads', img: insightsImg, pills: ['Ads', 'Growth'] },
+              { title: t.servicesExplorer.socialTitle || 'Social Media Management', img: collageTeamImg, pills: ['Social', 'Content'] },
             ].map((srv, idx) => (
               <ScrollReveal key={idx} variant="fade-up" delay={idx * 0.1}>
                 <div className="relative rounded-2xl overflow-hidden border border-[#DCE9FF] dark:border-white/10 bg-white dark:bg-[#0B1F3A] group h-[290px] flex flex-col justify-end p-6 shadow-2xl">
@@ -551,7 +553,7 @@ export const AboutView: React.FC = () => {
             <div>
               <div className="flex items-center gap-2 mb-3">
                 <span className="text-xl font-black text-[#0B1F3A] dark:text-white">Google</span>
-                <span className="text-xs px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 font-bold">{t.googleReviews.verifiedLabel}</span>
+                <span className="text-xs px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 font-bold">Verified</span>
               </div>
               <div className="text-yellow-400 text-sm mb-2">★★★★★</div>
               <p className="text-sm font-bold text-[#0B1F3A] dark:text-white">{t.googleReviews.reviewsCount}</p>
@@ -578,8 +580,8 @@ export const AboutView: React.FC = () => {
                   <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-3 leading-relaxed">"{rev.text}"</p>
                 </div>
                 <div className="mt-4 pt-2 border-t border-slate-100 dark:border-white/5 flex items-center justify-between text-[10px] text-slate-500">
-                  <span>{t.googleReviews.verifiedUser}</span>
-                  <span className="text-[#00BFA5] dark:text-[#00F5D4]">{t.googleReviews.readMore}</span>
+                  <span>Verified User</span>
+                  <span className="text-[#00BFA5] dark:text-[#00F5D4]">Read more</span>
                 </div>
               </div>
             ))}

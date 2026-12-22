@@ -1,41 +1,22 @@
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
-import { publicContentApi } from '../API';
 import { SiteIcon } from './SiteIcon';
 
 export const ConsultationModal: React.FC = () => {
   const { isConsultationModalOpen, closeConsultationModal, t, isRtl } = useApp();
   const [formData, setFormData] = useState({ fullName: '', email: '', phone: '', service: 'seo', message: '' });
   const [submitted, setSubmitted] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submissionError, setSubmissionError] = useState<string | null>(null);
 
   if (!isConsultationModalOpen) return null;
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
-    setSubmissionError(null);
-    try {
-      await publicContentApi.submitContact({
-        name: formData.fullName,
-        email: formData.email,
-        phone: formData.phone,
-        service: formData.service,
-        message: formData.message,
-      });
-      setSubmitted(true);
-      setTimeout(() => {
-        setSubmitted(false);
-        setFormData({ fullName: '', email: '', phone: '', service: 'seo', message: '' });
-        closeConsultationModal();
-      }, 2500);
-    } catch (error) {
-      console.error('Unable to submit the consultation request to the backend.', error);
-      setSubmissionError(t.contact.submissionError);
-    } finally {
-      setIsSubmitting(false);
-    }
+    setSubmitted(true);
+    setTimeout(() => {
+      setSubmitted(false);
+      setFormData({ fullName: '', email: '', phone: '', service: 'seo', message: '' });
+      closeConsultationModal();
+    }, 2500);
   };
 
   return (
@@ -56,7 +37,7 @@ export const ConsultationModal: React.FC = () => {
               <SiteIcon name="check_circle" className="text-3xl" />
             </div>
             <h3 className="text-2xl font-bold text-[#0D1C2E] dark:text-[#F3F4F6]">
-              {t.contact.submissionSuccess}
+              Thank you! Your inquiry has been sent to Hamrah Tech.
             </h3>
           </div>
         ) : (
@@ -142,7 +123,6 @@ export const ConsultationModal: React.FC = () => {
                 </label>
                 <textarea
                   rows={3}
-                  required
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                   placeholder={t.contact.messagePlaceholder}
@@ -150,15 +130,12 @@ export const ConsultationModal: React.FC = () => {
                 />
               </div>
 
-              {submissionError && <p role="alert" className="text-sm text-red-600 dark:text-red-300">{submissionError}</p>}
-
               <div className="pt-2">
                 <button
                   type="submit"
-                  disabled={isSubmitting}
                   className="w-full inline-flex items-center justify-center gap-2 bg-[#0F2040] dark:bg-[#2EE6D6] hover:bg-[#172B52] dark:hover:bg-[#52EDE1] text-white dark:text-[#0F2040] font-bold text-sm py-3.5 rounded-full transition shadow-lg cursor-pointer"
                 >
-                  <span>{isSubmitting ? t.contact.submitRequest : t.modal.submitModal}</span>
+                  <span>{t.modal.submitModal}</span>
                   <SiteIcon name={isRtl ? 'arrow_back' : 'arrow_forward'} className="text-lg" />
                 </button>
               </div>

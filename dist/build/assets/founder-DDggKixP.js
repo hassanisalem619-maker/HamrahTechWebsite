@@ -1,1 +1,0 @@
-var e=`/build/assets/founder-Cg3MpazM.jpg`;export{e as t};

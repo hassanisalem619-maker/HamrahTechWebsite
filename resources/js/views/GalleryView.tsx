@@ -5,17 +5,260 @@ import { ScrollReveal, StaggerContainer, StaggerItem } from '../components/Scrol
 import { Footer } from '../components/Footer';
 import { SiteIcon } from '../components/SiteIcon';
 import { SiteImage } from '../components/SiteImage';
-import { getSiteImageSource } from '../siteContent';
+import { readAdminPageContent } from '../API';
+
+// Image Assets
+import portfolioImg from '../assets/images/portfolio_mockup.jpg';
+import insightsImg from '../assets/images/insights_mockup.jpg';
+import teamMeetingImg from '../assets/images/team_meeting.jpg';
+import sketchImg from '../assets/images/design_sketch.jpg';
+import founderImg from '../assets/images/founder.jpg';
+import techLeadImg from '../assets/images/tech_lead.jpg';
 
 export const GalleryView: React.FC = () => {
-  const { language, isRtl, openConsultationModal, pageContent, t } = useApp();
-  const galleryDraft = pageContent.gallery;
+  const { language, isRtl, openConsultationModal, pageOverrides } = useApp();
+  const galleryDraft = pageOverrides.gallery ?? readAdminPageContent('gallery');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
-  const content = t.galleryPage;
+  const content = {
+    en: {
+      badge: "Showcase & Products",
+      title: "Explore Our Products & Client Masterpieces",
+      subtitle: "Discover high-performance SaaS portals, e-commerce platforms, cutting-edge UI/UX designs, and growth-driven marketing products engineered by Hamrah Tech.",
+      searchPlaceholder: "Search products, platforms, or case studies...",
+      categories: [
+        { id: 'all', label: 'All Products' },
+        { id: 'saas', label: 'SaaS Platforms' },
+        { id: 'ecommerce', label: 'E-Commerce & Web' },
+        { id: 'mobile', label: 'Mobile UI & Apps' },
+        { id: 'branding', label: 'Brand & Graphics' },
+      ],
+      products: [
+        {
+          id: 1,
+          title: "FinVista Enterprise SaaS Portal",
+          category: "saas",
+          badge: "Featured SaaS",
+          subtitle: "Cloud Financial Analytics",
+          desc: "A lightning-fast financial intelligence SaaS platform built with React, Tailwind CSS, and secure real-time API integrations.",
+          img: portfolioImg,
+          tags: ["React SPA", "Cloud API", "Real-time Charts", "Secure Auth"]
+        },
+        {
+          id: 2,
+          title: "Clock Fly Strategy Campaign",
+          category: "ecommerce",
+          badge: "Marketing Suite",
+          subtitle: "High-ROI Growth Engine",
+          desc: "Multi-channel advertising campaign dashboard and lead-generation funnel optimized for maximum conversion velocity.",
+          img: teamMeetingImg,
+          tags: ["Meta Ads API", "Funnel Builder", "Analytics Dashboard", "A/B Testing"]
+        },
+        {
+          id: 3,
+          title: "Apex Industrial E-Commerce",
+          category: "ecommerce",
+          badge: "Enterprise Web",
+          subtitle: "Multilingual Storefront",
+          desc: "Enterprise-grade e-commerce platform featuring lightning-fast catalog search, multi-currency checkout, and instant inventory sync.",
+          img: insightsImg,
+          tags: ["Next.js", "Multilingual", "Fast Checkout", "Inventory Sync"]
+        },
+        {
+          id: 4,
+          title: "Nexus Mobile Banking UI/UX",
+          category: "mobile",
+          badge: "Mobile UI Kit",
+          subtitle: "Fintech App Interface",
+          desc: "Sleek, secure, and intuitive mobile banking user interface designed for frictionless transactions and high user retention.",
+          img: sketchImg,
+          tags: ["Figma Design", "Mobile UX", "Dark Mode", "Design System"]
+        },
+        {
+          id: 5,
+          title: "Hamrah Core Brand Ecosystem",
+          category: "branding",
+          badge: "Brand Identity",
+          subtitle: "Visual Design System",
+          desc: "Comprehensive brand guidelines, custom 3D line-art icons, typography systems, and high-impact social media templates.",
+          img: founderImg,
+          tags: ["Logo & Icons", "Brand Guide", "Typography", "Social Kit"]
+        },
+        {
+          id: 6,
+          title: "OmniSearch AI Data Engine",
+          category: "saas",
+          badge: "AI Product",
+          subtitle: "Smart Search & Retrieval",
+          desc: "Advanced AI-powered search and document retrieval tool providing sub-second semantic answers for enterprise teams.",
+          img: techLeadImg,
+          tags: ["AI Integration", "Vector Search", "Enterprise", "High Speed"]
+        }
+      ],
+      ctaTitle: "Ready to build your custom product?",
+      ctaDesc: "Let's turn your visionary concept into an exceptional digital product that dominates your market.",
+      ctaBtn: "Start Your Project Now"
+    },
+    prs: {
+      badge: "گالری محصولات و نمونه‌ها",
+      title: "کاوش محصولات و شاهکارهای دیجیتال همراه تک",
+      subtitle: "پورتال‌های پیشرفته SaaS، پلتفرم‌های فروشگاهی، طراحی‌های UI/UX نوآورانه و محصولات بازاریابی رشد-محور مهندسی شده توسط همراه تک را کشف کنید.",
+      searchPlaceholder: "جستجوی محصولات، پلتفرم‌ها یا کیس‌استدی‌ها...",
+      categories: [
+        { id: 'all', label: 'همه محصولات' },
+        { id: 'saas', label: 'پلتفرم‌های SaaS' },
+        { id: 'ecommerce', label: 'فروشگاهی و وب' },
+        { id: 'mobile', label: 'رابط موبایل' },
+        { id: 'branding', label: 'هویت برند' },
+      ],
+      products: [
+        {
+          id: 1,
+          title: "پورتال سازمانی FinVista SaaS",
+          category: "saas",
+          badge: "سائس ویژه",
+          subtitle: "تحلیل مالی ابری",
+          desc: "یک پلتفرم هوش مالی فوق‌العاده سریع ساخته شده با React، Tailwind CSS و اتصالات امن API لحظه‌ای.",
+          img: portfolioImg,
+          tags: ["React SPA", "API ابری", "نمودارهای زنده", "احراز هویت امن"]
+        },
+        {
+          id: 2,
+          title: "کمپین استراتژیک Clock Fly",
+          category: "ecommerce",
+          badge: "سیستم مارکتینگ",
+          subtitle: "موتور رشد با بازگشت سرمایه بالا",
+          desc: "داشبورد کمپین تبلیغاتی چندکاناله و قیف جذب لید بهینه‌سازی شده برای حداکثر سرعت تبدیل.",
+          img: teamMeetingImg,
+          tags: ["Meta Ads API", "قیف فروش", "داشبورد تحلیلی", "تست A/B"]
+        },
+        {
+          id: 3,
+          title: "فروشگاه صنعتی Apex",
+          category: "ecommerce",
+          badge: "وب سازمانی",
+          subtitle: "فروشگاه چندزبانه",
+          desc: "پلتفرم فروشگاهی سطح سازمانی با جستجوی سریع کاتالوگ، پرداخت چند ارزی و همگام‌سازی لحظه‌ای انبار.",
+          img: insightsImg,
+          tags: ["Next.js", "چندزبانه", "پرداخت سریع", "همگام‌سازی انبار"]
+        },
+        {
+          id: 4,
+          title: "رابط کاربری بانکداری موبایلی Nexus",
+          category: "mobile",
+          badge: "کیئت رابط موبایل",
+          subtitle: "رابط اپلیکیشن فین‌تک",
+          desc: "رابط کاربری بانکداری موبایلی شیک، امن و بصری طراحی شده برای تراکنش‌های بدون اصطکاک.",
+          img: sketchImg,
+          tags: ["طراحی فیگما", "UX موبایل", "حالت تاریک", "سیستم دیزاین"]
+        },
+        {
+          id: 5,
+          title: "اکوسیستم برند همراه",
+          category: "branding",
+          badge: "هویت برند",
+          subtitle: "سیستم طراحی بصری",
+          desc: "دستورالعمل‌های جامع برند، آیکون‌های خطی سه‌بعدی سفارشی، سیستم‌های تایپوگرافی و قالب‌های شبکه‌های اجتماعی.",
+          img: founderImg,
+          tags: ["لوگو و آیکون", "راهنمای برند", "تایپوگرافی", "کیت اجتماعی"]
+        },
+        {
+          id: 6,
+          title: "موتور داده هوش مصنوعی OmniSearch",
+          category: "saas",
+          badge: "محصول هوش مصنوعی",
+          subtitle: "جستجو و بازیابی هوشمند",
+          desc: "ابزار جستجو و بازیابی اسناد پیشرفته مبتنی بر هوش مصنوعی با ارائه پاسخ‌های معنایی زیر یک ثانیه.",
+          img: techLeadImg,
+          tags: ["هوش مصنوعی", "جستجوی وکتور", "سازمانی", "سرعت بالا"]
+        }
+      ],
+      ctaTitle: "آماده ساخت محصول سفارشی خود هستید؟",
+      ctaDesc: "بیایید ایده رویایی شما را به یک محصول دیجیتال استثنایی تبدیل کنیم که بازار شما را تسخیر کند.",
+      ctaBtn: "همین حالا پروژه خود را شروع کنید"
+    },
+    pus: {
+      badge: "د محصولاتو او نمونی ګالري",
+      title: "د همراه تک محصولات او شاهکارونه وپلټئ",
+      subtitle: "پرمختللي SaaS پلتفرمونه، پلورنځي، نوي UI/UX ډیزاینونه او د بازار موندنې محصولات وپلټئ.",
+      searchPlaceholder: "د محصولاتو یا پروژو لټون...",
+      categories: [
+        { id: 'all', label: 'ټول محصولات' },
+        { id: 'saas', label: 'SaaS پلتفرمونه' },
+        { id: 'ecommerce', label: 'پلورنځی او ویب' },
+        { id: 'mobile', label: 'موبایل UI' },
+        { id: 'branding', label: 'د برانډ هویت' },
+      ],
+      products: [
+        {
+          id: 1,
+          title: "FinVista SaaS پورتال",
+          category: "saas",
+          badge: "ځانګړی SaaS",
+          subtitle: "ابري مالي تحلیل",
+          desc: "یو چټک مالي پلیټفارم چې د React او امنیتي API سره جوړ شوی.",
+          img: portfolioImg,
+          tags: ["React SPA", "ابري API", "ژوندي چارټونه", "خوندي داخلیدل"]
+        },
+        {
+          id: 2,
+          title: "Clock Fly کمپاین",
+          category: "ecommerce",
+          badge: "مارکیټنګ",
+          subtitle: "د لوړ عاید وده",
+          desc: "د څو چینلونو اعلاناتو کمپاین او د پلور قیف د لوړ تبدیل لپاره.",
+          img: teamMeetingImg,
+          tags: ["Meta Ads API", "د پلور قیف", "تحلیلي ډشبورډ", "ازموینه"]
+        },
+        {
+          id: 3,
+          title: "Apex صنعتی پلورنځی",
+          category: "ecommerce",
+          badge: "سازماني ویب",
+          subtitle: "څو ژبیز پلورنځی",
+          desc: "د سازمان په کچه ای کامرس پلیټفارم د چټک لټون او څو اسارونو تادیاتو سره.",
+          img: insightsImg,
+          tags: ["Next.js", "څو ژبیز", "چټک تادیه", "انبار همغږي"]
+        },
+        {
+          id: 4,
+          title: "Nexus موبایل بانکداری UI/UX",
+          category: "mobile",
+          badge: "موبایل UI",
+          subtitle: "فین ټیک اپلیکیشن",
+          desc: "ښکلی او خوندي موبایل بانکداری انٹرفیس د اسانه لیږد لپاره.",
+          img: sketchImg,
+          tags: ["فایګما ډیزاین", "موبایل UX", "تاریک حالت", "ډیزاین سیسټم"]
+        },
+        {
+          id: 5,
+          title: "همراه برانډ اکوسیستم",
+          category: "branding",
+          badge: "برانډ هویت",
+          subtitle: "لیدیز ډیزاین سیسټم",
+          desc: "بشپړ برانډ لارښود، ځانګړي 3D آیکونونه او د ټولنیزو رسنیو قالبونه.",
+          img: founderImg,
+          tags: ["لوګو او آیکون", "برانډ لارښود", "ټایپوګرافي", "ټولنیز کټ"]
+        },
+        {
+          id: 6,
+          title: "OmniSearch AI ډیټا انجن",
+          category: "saas",
+          badge: "AI محصول",
+          subtitle: "هوشمند لټون",
+          desc: "پرمختللی د هوش مصنوعی لټون توکی د سازماني ټیمونو لپاره.",
+          img: techLeadImg,
+          tags: ["AI انتیګریشن", "وکتور لټون", "سازماني", "چټک سرعت"]
+        }
+      ],
+      ctaTitle: "د خپل ځانګړي محصول جوړولو ته چمتو یاست؟",
+      ctaDesc: "راځئ چې ستاسو نظر په یو عالي ډیجیټل محصول بدل کړو.",
+      ctaBtn: "پروژه پیل کړئ"
+    }
+  };
 
-  const curContent = content;
+  const curContent = content[language === 'prs' ? 'prs' : language === 'pus' ? 'pus' : 'en'];
 
   const filteredProducts = curContent.products.filter(item => {
     const matchesCat = selectedCategory === 'all' || item.category === selectedCategory;
@@ -42,10 +285,10 @@ export const GalleryView: React.FC = () => {
               </span>
             </div>
             <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-[#0D1C2E] dark:text-white tracking-tight leading-tight max-w-3xl mx-auto mb-6">
-              {language === 'en' && galleryDraft?.title ? galleryDraft.title : curContent.title}
+              {galleryDraft?.title || curContent.title}
             </h1>
             <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto leading-relaxed font-light mb-10">
-              {language === 'en' ? galleryDraft?.description || curContent.subtitle : curContent.subtitle}
+              {galleryDraft?.description || curContent.subtitle}
             </p>
 
             {galleryDraft?.imageUrl && <SiteImage src={galleryDraft.imageUrl} alt={galleryDraft.title} className="mx-auto mb-10 h-40 w-full max-w-xl rounded-2xl object-cover shadow-xl" />}
@@ -99,7 +342,7 @@ export const GalleryView: React.FC = () => {
                 <div>
                   <div className="h-56 w-full relative overflow-hidden bg-slate-200 dark:bg-slate-900">
                     <SiteImage
-                      src={getSiteImageSource(product.img)}
+                      src={product.img}
                       alt={product.title}
                       className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                       referrerPolicy="no-referrer"

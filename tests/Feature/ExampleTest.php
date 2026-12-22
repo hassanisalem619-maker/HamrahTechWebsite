@@ -2,26 +2,39 @@
 
 namespace Tests\Feature;
 
-// use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
-<<<<<<< Updated upstream
-    /**
-     * A basic test example.
-     */
-    public function test_the_application_returns_a_successful_response(): void
+    public function test_the_home_page_renders_the_react_frontend(): void
     {
-        $response = $this->get('/');
+        $this->withoutVite();
 
-        $response->assertStatus(200);
-=======
-    public function test_the_home_page_serves_the_site(): void
-    {
         $this->get('/')
             ->assertOk()
-            ->assertSee('id="app"', false);
->>>>>>> Stashed changes
+            ->assertViewIs('welcome');
+    }
+
+    public function test_react_routes_render_the_spa_shell_on_direct_navigation(): void
+    {
+        $this->withoutVite();
+
+        foreach ([
+            '/login',
+            '/about',
+            '/about-us',
+            '/services',
+            '/our-services',
+            '/faqs',
+            '/faq',
+            '/contact',
+            '/gallery',
+            '/products',
+            '/admin',
+        ] as $path) {
+            $this->get($path)
+                ->assertOk()
+                ->assertViewIs('welcome');
+        }
     }
 }

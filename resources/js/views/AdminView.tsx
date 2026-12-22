@@ -26,13 +26,17 @@ import { useApp } from '../context/AppContext';
 import { useAuth } from '../context/AuthContext';
 import { translations, type Language } from '../i18n/translations';
 import {
-  adminApi,
+  ADMIN_LOCAL_STORAGE,
   MAX_ADMIN_IMAGE_BYTES,
-  type AdminDashboardSummary,
+  adminApi,
+  readAdminMedia,
+  writeAdminMedia,
   type AdminMediaItem,
   type AdminPageId,
+  type ApiPage,
+  type AdminDashboardSummary,
 } from '../API';
-import { getDefaultTranslation, getTranslationEntries, SITE_IMAGE_ASSETS } from '../siteContent';
+import { getTranslationEntries, SITE_IMAGE_ASSETS } from '../siteContent';
 import { SiteImage } from '../components/SiteImage';
 import founderImage from '../assets/images/founder.jpg';
 import logoImage from '../assets/images/logo.jpg';
@@ -45,7 +49,23 @@ type AdminSection = 'overview' | 'content' | 'media' | 'site-images' | 'translat
 type MediaFilter = 'all' | 'uploaded' | 'Team' | 'Projects';
 type PageDrafts = Record<AdminPageId, { title: string; description: string; imageUrl: string }>;
 
-const pageIds: AdminPageId[] = ['home', 'about', 'services', 'gallery', 'faqs', 'contact'];
+const pageIds: AdminPageId[] = ['home', 'about', 'services', 'gallery', 'faqs'];
+
+function readSettingObject(value: unknown): Record<string, string> {
+  if (typeof value === 'string') {
+    try {
+      const parsed: unknown = JSON.parse(value);
+      return typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)
+        ? parsed as Record<string, string>
+        : {};
+    } catch {
+      return {};
+    }
+  }
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+    ? value as Record<string, string>
+    : {};
+}
 
 const initialDrafts: PageDrafts = {
   home: {
@@ -73,11 +93,6 @@ const initialDrafts: PageDrafts = {
     description: '',
     imageUrl: '',
   },
-  contact: {
-    title: translations.en.contact.title,
-    description: translations.en.contact.subtitle,
-    imageUrl: '',
-  },
 };
 
 const mediaLibrary = [
@@ -90,7 +105,7 @@ const mediaLibrary = [
 
 const copy = {
   en: {
-    admin: 'Admin panel',
+    admin: 'Admin panel preview',
     overview: 'Overview',
     content: 'Page content',
     media: 'Media library',
@@ -99,8 +114,8 @@ const copy = {
     settings: 'Settings',
     website: 'Website',
     welcome: 'Website content',
-    summary: 'Manage the live website content stored in the backend.',
-    apiOffline: 'Backend API connected',
+    summary: 'Edit the pages and images shown in this browser preview.',
+    apiOffline: 'Content API not connected',
     logout: 'Sign out',
     logoutError: 'The API could not end your session. You are still signed in; please retry.',
     viewWebsite: 'View website',
@@ -113,7 +128,7 @@ const copy = {
     editHomepage: 'Edit homepage',
     uploadImage: 'Upload an image',
     reviewPages: 'Review page content',
-    localPreview: 'Database-backed',
+    localPreview: 'Local preview',
     contentTitle: 'Manage page content',
     contentIntro: 'Update page headings, descriptions and featured imagery.',
     selectPage: 'Select a page',
@@ -121,22 +136,21 @@ const copy = {
     description: 'Short description',
     featuredImage: 'Featured image',
     chooseImage: 'Choose from media',
-    saveDraft: 'Save & publish',
-    saved: 'Saved and published to the website.',
-    saveError: 'Could not save the content to the backend. Please try again.',
-    draftNotice: 'Changes are saved to the backend and published for all visitors.',
+    saveDraft: 'Save & apply preview',
+    saved: 'Saved. The website preview in this browser is updated.',
+    saveError: 'Could not save your draft. Check browser storage and try again.',
+    draftNotice: 'Changes affect the website preview in this browser only. They are not published or shared with other visitors.',
     home: 'Home',
     about: 'About',
     services: 'Services',
     gallery: 'Gallery',
     faqs: 'FAQs',
-    contact: 'Contact',
     mediaTitle: 'Your media library',
-    mediaIntro: 'Browse website media stored on the backend or upload an image.',
+    mediaIntro: 'Browse existing website images or add a new image preview.',
     upload: 'Upload image',
     imageOnly: 'Please choose an image file.',
-    fileTooLarge: 'Choose an image smaller than 10 MB.',
-    uploadFailed: 'The image could not be uploaded. Please try again.',
+    fileTooLarge: 'Choose an image smaller than 256 KB.',
+    uploadFailed: 'The image could not be read. Please try another file.',
     uploaded: 'Uploaded',
     allMedia: 'All media',
     searchMedia: 'Search images...',
@@ -153,9 +167,9 @@ const copy = {
     siteAddress: 'Website address',
     apiStatus: 'Content API',
     notConfigured: 'Not configured',
-    apiNotice: 'Pages, translations and media are loaded from and saved to the backend.',
+    apiNotice: 'The admin API is not connected. Changes remain local to this browser and are not published to the public website.',
     help: 'Need help?',
-    helpText: 'Content changes are stored in the database and shared with site visitors.',
+    helpText: 'Your changes are not published to the public site until an API is connected.',
     search: 'Search',
     notifications: 'Notifications',
     add: 'Add new',
@@ -164,21 +178,21 @@ const copy = {
     translationIntro: 'Edit every translated site text, including contact details, in English, Dari and Pashto.',
     translationSearch: 'Search text or translation key...',
     translationCategory: 'Page or section',
-    translationSaved: 'Translation saved to the database.',
+    translationSaved: 'Translation saved in this browser.',
     resetTranslation: 'Reset to original',
     siteImagesTitle: 'Replace any site image',
     siteImagesIntro: 'Choose an image used anywhere on the website, replace it, or restore the original.',
     replaceImage: 'Replace image',
     restoreImage: 'Restore original',
-    imageSaved: 'Site image replaced and saved to the database.',
+    imageSaved: 'Site image replaced in this browser.',
     imageRestored: 'Original image restored.',
-    imageStorageNotice: 'Site image replacements are stored on the backend and visible to all visitors.',
+    imageStorageNotice: 'Image replacements are saved only in this browser and are not deployed to the public site.',
     siteImageTooLarge: 'Choose an image smaller than 10 MB.',
     noTranslations: 'No text matches your search.',
     saving: 'Saving...',
   },
   prs: {
-    admin: 'پنل مدیریت',
+    admin: 'پیش‌نمایش پنل مدیریت',
     overview: 'نمای کلی',
     content: 'محتوای صفحات',
     media: 'کتابخانه رسانه',
@@ -187,8 +201,8 @@ const copy = {
     settings: 'تنظیمات',
     website: 'وب‌سایت',
     welcome: 'مدیریت محتوای وب‌سایت',
-    summary: 'محتوای زنده وب‌سایت ذخیره‌شده در بک‌اند را مدیریت کنید.',
-    apiOffline: 'API بک‌اند وصل است',
+    summary: 'صفحه‌ها و تصویرهایی را که در پیش‌نمایش این مرورگر دیده می‌شوند ویرایش کنید.',
+    apiOffline: 'API محتوا وصل نیست',
     logout: 'خروج مدیر',
     logoutError: 'پایان نشست از طرف API انجام نشد. شما هنوز وارد هستید؛ دوباره تلاش کنید.',
     viewWebsite: 'دیدن وب‌سایت',
@@ -201,7 +215,7 @@ const copy = {
     editHomepage: 'ویرایش صفحه اصلی',
     uploadImage: 'بارگذاری تصویر',
     reviewPages: 'مدیریت محتوای صفحات',
-    localPreview: 'متصل به پایگاه داده',
+    localPreview: 'پیش‌نمایش محلی',
     contentTitle: 'مدیریت محتوای صفحات',
     contentIntro: 'عنوان، توضیحات و تصویر شاخص هر صفحه را ویرایش کنید.',
     selectPage: 'انتخاب صفحه',
@@ -209,22 +223,21 @@ const copy = {
     description: 'توضیحات کوتاه',
     featuredImage: 'تصویر شاخص',
     chooseImage: 'انتخاب از رسانه‌ها',
-    saveDraft: 'ذخیره و انتشار',
-    saved: 'ذخیره شد و در وب‌سایت منتشر گردید.',
-    saveError: 'ذخیره محتوا در بک‌اند انجام نشد. دوباره تلاش کنید.',
-    draftNotice: 'تغییرات در بک‌اند ذخیره شده و برای همه بازدیدکنندگان منتشر می‌شود.',
+    saveDraft: 'ذخیره و اعمال در پیش‌نمایش',
+    saved: 'ذخیره شد؛ پیش‌نمایش سایت در همین مرورگر به‌روز است.',
+    saveError: 'ذخیره انجام نشد. فضای مرورگر را بررسی و دوباره تلاش کنید.',
+    draftNotice: 'تغییرات فقط روی پیش‌نمایش سایت در همین مرورگر اعمال می‌شوند؛ برای بازدیدکنندگان دیگر منتشر نمی‌شوند.',
     home: 'صفحه اصلی',
     about: 'درباره ما',
     services: 'خدمات',
     gallery: 'گالری',
     faqs: 'پرسش‌های متداول',
-    contact: 'تماس با ما',
     mediaTitle: 'کتابخانه رسانه',
-    mediaIntro: 'رسانه‌های ذخیره‌شده در بک‌اند را ببینید یا تصویر تازه بارگذاری کنید.',
+    mediaIntro: 'تصاویر فعلی سایت را ببینید یا تصویر تازه‌ای برای پیش‌نمایش اضافه کنید.',
     upload: 'بارگذاری تصویر',
     imageOnly: 'لطفاً یک فایل تصویری انتخاب کنید.',
-    fileTooLarge: 'حجم تصویر باید کمتر از ۱۰ مگابایت باشد.',
-    uploadFailed: 'بارگذاری تصویر ناموفق بود. دوباره تلاش کنید.',
+    fileTooLarge: 'حجم تصویر باید کمتر از ۲۵۶ کیلوبایت باشد.',
+    uploadFailed: 'خواندن تصویر ناموفق بود. لطفاً تصویر دیگری انتخاب کنید.',
     uploaded: 'بارگذاری‌شده',
     allMedia: 'همه رسانه‌ها',
     searchMedia: 'جستجوی تصویرها...',
@@ -241,9 +254,9 @@ const copy = {
     siteAddress: 'نشانی وب‌سایت',
     apiStatus: 'API محتوا',
     notConfigured: 'تنظیم نشده',
-    apiNotice: 'صفحه‌ها، ترجمه‌ها و رسانه‌ها از بک‌اند دریافت و در آن ذخیره می‌شوند.',
+    apiNotice: 'API مدیریت وصل نیست. تغییرات فقط در همین مرورگر می‌مانند و در وب‌سایت عمومی منتشر نمی‌شوند.',
     help: 'کمک لازم دارید؟',
-    helpText: 'تغییرات محتوا در پایگاه داده ذخیره شده و برای بازدیدکنندگان نمایش داده می‌شود.',
+    helpText: 'تا زمان اتصال API، تغییرات در سایت عمومی منتشر نمی‌شوند.',
     search: 'جستجو',
     notifications: 'اعلان‌ها',
     add: 'افزودن',
@@ -252,21 +265,21 @@ const copy = {
     translationIntro: 'تمام متن‌های ترجمه‌شده، از جمله اطلاعات تماس، را به انگلیسی، دری و پشتو ویرایش کنید.',
     translationSearch: 'جستجوی متن یا کلید ترجمه...',
     translationCategory: 'صفحه یا بخش',
-    translationSaved: 'ترجمه در پایگاه داده ذخیره شد.',
+    translationSaved: 'ترجمه در همین مرورگر ذخیره شد.',
     resetTranslation: 'بازگردانی متن اصلی',
     siteImagesTitle: 'جایگزینی تمام تصاویر سایت',
     siteImagesIntro: 'هر تصویری را که در وب‌سایت استفاده شده انتخاب و جایگزین کنید یا به تصویر اصلی برگردانید.',
     replaceImage: 'جایگزینی تصویر',
     restoreImage: 'بازگردانی تصویر اصلی',
-    imageSaved: 'تصویر جایگزین در پایگاه داده ذخیره شد.',
+    imageSaved: 'تصویر جایگزین در همین مرورگر ذخیره شد.',
     imageRestored: 'تصویر اصلی بازگردانی شد.',
-    imageStorageNotice: 'جایگزینی تصاویر در بک‌اند ذخیره شده و برای همه بازدیدکنندگان نمایش داده می‌شود.',
+    imageStorageNotice: 'جایگزینی تصاویر فقط در همین مرورگر ذخیره می‌شود و در سایت عمومی منتشر نمی‌شود.',
     siteImageTooLarge: 'تصویری کوچک‌تر از ۱۰ مگابایت انتخاب کنید.',
     noTranslations: 'متنی با این جستجو پیدا نشد.',
     saving: 'در حال ذخیره...',
   },
   pus: {
-    admin: 'د ادارې پینل',
+    admin: 'د ادارې پینل مخکتنه',
     overview: 'لنډیز',
     content: 'د پاڼو منځپانګه',
     media: 'د رسنیو کتابتون',
@@ -275,8 +288,8 @@ const copy = {
     settings: 'امستنې',
     website: 'وېب‌پاڼه',
     welcome: 'د وېب‌پاڼې منځپانګه',
-    summary: 'په بیک‌اینډ کې د وېب‌پاڼې ثبت شوې منځپانګه اداره کړئ.',
-    apiOffline: 'د بیک‌اینډ API نښلول شوی',
+    summary: 'هغه پاڼې او انځورونه سم کړئ چې په همدې براوزر کې ښکاري.',
+    apiOffline: 'د منځپانګې API ندی نښلول شوی',
     logout: 'وتل',
     logoutError: 'API ستاسو ناسته پای ته ونه رسوله. تاسو لا هم ننوتلي یاست؛ بیا هڅه وکړئ.',
     viewWebsite: 'وېب‌پاڼه وګورئ',
@@ -289,7 +302,7 @@ const copy = {
     editHomepage: 'کورپاڼه سمول',
     uploadImage: 'انځور پورته کول',
     reviewPages: 'د پاڼو منځپانګه',
-    localPreview: 'له ډیټابېس سره نښلول شوی',
+    localPreview: 'ځايي مخکتنه',
     contentTitle: 'د پاڼو منځپانګه اداره کړئ',
     contentIntro: 'د هرې پاڼې سرلیک، تشریح او انځور بدل کړئ.',
     selectPage: 'پاڼه وټاکئ',
@@ -297,22 +310,21 @@ const copy = {
     description: 'لنډه تشریح',
     featuredImage: 'ځانګړی انځور',
     chooseImage: 'له رسنیو څخه وټاکئ',
-    saveDraft: 'خوندي او خپور کړئ',
-    saved: 'خوندي او په وېب‌پاڼه کې خپور شو.',
-    saveError: 'منځپانګه په بیک‌اینډ کې خوندي نه شوه. بیا هڅه وکړئ.',
-    draftNotice: 'بدلونونه په بیک‌اینډ کې خوندي او ټولو لیدونکو ته خپرېږي.',
+    saveDraft: 'خوندي او په مخکتنه کې پلي کړئ',
+    saved: 'خوندي شو؛ په همدې براوزر کې د وېب‌پاڼې مخکتنه تازه شوه.',
+    saveError: 'مسوده خوندي نه شوه. د براوزر زېرمه وګورئ او بیا هڅه وکړئ.',
+    draftNotice: 'بدلونونه یوازې د همدې براوزر د مخکتنې لپاره دي؛ نورو لیدونکو ته نه خپرېږي.',
     home: 'کورپاڼه',
     about: 'زموږ په اړه',
     services: 'خدمتونه',
     gallery: 'ګالري',
     faqs: 'عامې پوښتنې',
-    contact: 'اړیکه',
     mediaTitle: 'د رسنیو کتابتون',
-    mediaIntro: 'په بیک‌اینډ کې خوندي رسنۍ وګورئ یا نوی انځور پورته کړئ.',
+    mediaIntro: 'د وېب‌پاڼې انځورونه وګورئ یا د مخکتنې لپاره نوی انځور ورزیات کړئ.',
     upload: 'انځور پورته کړئ',
     imageOnly: 'مهرباني وکړئ د انځور فایل وټاکئ.',
-    fileTooLarge: 'د انځور اندازه باید له ۱۰ MB څخه کمه وي.',
-    uploadFailed: 'د انځور پورته کول ناکام شول. بیا هڅه وکړئ.',
+    fileTooLarge: 'د انځور اندازه باید له ۲۵۶ KB څخه کمه وي.',
+    uploadFailed: 'د انځور لوستل ناکام شول. بل انځور وازمویئ.',
     uploaded: 'پورته شوی',
     allMedia: 'ټولې رسنۍ',
     searchMedia: 'انځورونه ولټوئ...',
@@ -329,9 +341,9 @@ const copy = {
     siteAddress: 'د وېب‌پاڼې پته',
     apiStatus: 'د منځپانګې API',
     notConfigured: 'نه دی تنظیم شوی',
-    apiNotice: 'پاڼې، ژباړې او رسنۍ له بیک‌اینډ څخه ترلاسه او هلته خوندي کېږي.',
+    apiNotice: 'د ادارې API ندی نښلول شوی. بدلونونه یوازې په همدې براوزر کې دي او عامه وېب‌پاڼې ته نه خپرېږي.',
     help: 'مرستې ته اړتیا لرئ؟',
-    helpText: 'د منځپانګې بدلونونه په ډیټابېس کې خوندي او د وېب‌پاڼې لیدونکو ته ښکاري.',
+    helpText: 'تر API نښلولو پورې بدلونونه په عامه وېب‌پاڼه کې نه خپرېږي.',
     search: 'لټون',
     notifications: 'خبرتیاوې',
     add: 'زیاتول',
@@ -340,15 +352,15 @@ const copy = {
     translationIntro: 'د اړیکو معلوماتو په ګډون د وېب‌پاڼې ټولې ژباړل شوې لیکنې په انګلیسي، دري او پښتو سمې کړئ.',
     translationSearch: 'متن یا د ژباړې کلیمه ولټوئ...',
     translationCategory: 'پاڼه یا برخه',
-    translationSaved: 'ژباړه په ډیټابېس کې خوندي شوه.',
+    translationSaved: 'ژباړه په همدې براوزر کې خوندي شوه.',
     resetTranslation: 'اصلي متن بېرته وګرځوئ',
     siteImagesTitle: 'د وېب‌پاڼې هر انځور بدل کړئ',
     siteImagesIntro: 'د وېب‌پاڼې هر کارېدونکی انځور وټاکئ، بدل یې کړئ یا اصلي بڼه بېرته راوګرځوئ.',
     replaceImage: 'انځور بدل کړئ',
     restoreImage: 'اصلي انځور راوګرځوئ',
-    imageSaved: 'بدیل انځور په ډیټابېس کې خوندي شو.',
+    imageSaved: 'بدیل انځور په همدې براوزر کې خوندي شو.',
     imageRestored: 'اصلي انځور بېرته راوګرځېد.',
-    imageStorageNotice: 'د انځور بدلون په بیک‌اینډ کې خوندي او ټولو لیدونکو ته ښکاري.',
+    imageStorageNotice: 'د انځور بدلون یوازې په همدې براوزر کې خوندي کېږي او عامه وېب‌پاڼې ته نه خپرېږي.',
     siteImageTooLarge: 'له ۱۰ MB څخه کوچنی انځور وټاکئ.',
     noTranslations: 'د لټون له مخې متن ونه موندل شو.',
     saving: 'خوندي کېږي...',
@@ -361,13 +373,39 @@ const pageLabels: Record<AdminPageId, keyof typeof copy.en> = {
   services: 'services',
   gallery: 'gallery',
   faqs: 'faqs',
-  contact: 'contact',
 };
+
+function isPageDrafts(value: unknown): value is PageDrafts {
+  if (typeof value !== 'object' || value === null) return false;
+  const record = value as Record<string, unknown>;
+
+  return pageIds.every((id) => {
+    const draft = record[id];
+    if (typeof draft !== 'object' || draft === null) return false;
+    const fields = draft as Record<string, unknown>;
+    return typeof fields.title === 'string'
+      && typeof fields.description === 'string'
+      && typeof fields.imageUrl === 'string';
+  });
+}
+
+function loadDrafts(): PageDrafts {
+  try {
+    const stored = window.localStorage.getItem(ADMIN_LOCAL_STORAGE.pageDrafts);
+    if (!stored) return initialDrafts;
+    const parsed: unknown = JSON.parse(stored);
+    if (isPageDrafts(parsed)) return parsed;
+    console.error('Stored admin drafts have an invalid format. Using initial drafts.');
+    return initialDrafts;
+  } catch (error) {
+    console.error('Unable to load admin drafts from browser storage.', error);
+    return initialDrafts;
+  }
+}
 
 export const AdminView: React.FC = () => {
   const { theme, toggleTheme } = useApp();
   const {
-    t: siteTranslations,
     translationOverrides,
     updateTranslation,
     siteImageOverrides,
@@ -381,17 +419,14 @@ export const AdminView: React.FC = () => {
   const [activePage, setActivePage] = useState<AdminPageId>('home');
   const [translationCategory, setTranslationCategory] = useState('hero');
   const [translationSearch, setTranslationSearch] = useState('');
-  const [drafts, setDrafts] = useState<PageDrafts>(initialDrafts);
-  const [pageRecordIds, setPageRecordIds] = useState<Partial<Record<AdminPageId, number>>>({});
-  const [uploadedImages, setUploadedImages] = useState<AdminMediaItem[]>([]);
-  const [dashboardSummary, setDashboardSummary] = useState<AdminDashboardSummary>(() => ({
-    publishedPages: 0,
-    mediaItems: 0,
-    pendingChanges: 0,
-    recentActivity: [],
-  }));
-  const [apiStatus, setApiStatus] = useState<'loading' | 'connected' | 'error'>('loading');
-  const [isSavingPage, setIsSavingPage] = useState(false);
+  const [apiPages, setApiPages] = useState<ApiPage[]>([]);
+  const [serverTranslationOverrides, setServerTranslationOverrides] = useState<Record<string, string>>({});
+  const [dashboardSummary, setDashboardSummary] = useState<AdminDashboardSummary | null>(null);
+  const [apiConnectionStatus, setApiConnectionStatus] = useState<
+  'loading' | 'connected' | 'disconnected' | 'preview'
+  >('loading');
+  const [drafts, setDrafts] = useState<PageDrafts>(loadDrafts);
+  const [uploadedImages, setUploadedImages] = useState<AdminMediaItem[]>(readAdminMedia);
   const [mediaFilter, setMediaFilter] = useState<MediaFilter>('all');
   const [mediaSearch, setMediaSearch] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
@@ -402,50 +437,119 @@ export const AdminView: React.FC = () => {
   const [busySiteImageId, setBusySiteImageId] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const siteImageInputRef = useRef<HTMLInputElement>(null);
+  const translationSaveTimers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadAdminData = async () => {
+        if (isDevelopmentPreview) {
+            setApiConnectionStatus('preview');
+            return;
+        }
+
+            setApiConnectionStatus('loading');
+
+            try {
+        const [pages, media, dashboard] = await Promise.all([
+          adminApi.pages.list(),
+          adminApi.media.list(),
+          adminApi.dashboard.summary(),
+        ]);
+
+        if (cancelled) return;
+
+        setApiPages(pages);
+        setDashboardSummary(dashboard);
+
+        setDrafts((current) => {
+          const updated = { ...current };
+
+          pages.forEach((page) => {
+            if (!pageIds.includes(page.slug as AdminPageId)) return;
+
+            const pageId = page.slug as AdminPageId;
+            const metadata = page.metadata ?? {};
+
+            updated[pageId] = {
+              title: page.title ?? '',
+              description: page.content ?? '',
+              imageUrl:
+                typeof metadata.imageUrl === 'string'
+                  ? metadata.imageUrl
+                  : '',
+            };
+          });
+
+          return updated;
+        });
+
+        setUploadedImages(
+          media.map((item) => ({
+            id: String(item.id),
+            name: item.name || item.title || 'Image',
+            url: item.url,
+            type: item.mime_type,
+            size: item.size,
+          }))
+        );
+        setApiConnectionStatus('connected');
+        setFeedback('');
+      } catch (error) {
+        if (!cancelled) {
+          console.error('Unable to load admin data from Laravel.', error);
+          setFeedback(
+            error instanceof Error
+              ? error.message
+              : 'Could not load admin data.'
+          );setApiConnectionStatus('disconnected');
+        }
+      }
+    };
+
+    void loadAdminData();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isDevelopmentPreview]);
+
+  useEffect(() => {
+    if (isDevelopmentPreview) {
+      setServerTranslationOverrides({});
+      return;
+    }
+
+    let cancelled = false;
+    adminApi.translations.list(adminLanguage).then((items) => {
+      if (cancelled) return;
+      const values: Record<string, string> = {};
+      items.forEach((item) => {
+        if (typeof item.value === 'string') {
+          values[`${item.group}.${item.key}`] = item.value;
+        }
+      });
+      setServerTranslationOverrides(values);
+    }).catch((error) => {
+      console.error('Unable to load translations from Laravel.', error);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [adminLanguage, isDevelopmentPreview]);
+
   const t = copy[adminLanguage];
   const isRtl = adminLanguage !== 'en';
   const selectedDraft = drafts[activePage];
-
-  useEffect(() => {
-    let active = true;
-    void Promise.all([adminApi.pages(), adminApi.media(), adminApi.dashboard()])
-      .then(([pages, media, summary]) => {
-        if (!active) return;
-        const loadedDrafts: Partial<PageDrafts> = {};
-        const loadedPageIds: Partial<Record<AdminPageId, number>> = {};
-        for (const page of pages) {
-          const pageId = pageIds.find((candidate) => candidate === page.slug);
-          if (!pageId) continue;
-          loadedPageIds[pageId] = page.id;
-          loadedDrafts[pageId] = {
-            title: page.title,
-            description: page.content ?? '',
-            imageUrl: typeof page.metadata?.imageUrl === 'string' ? page.metadata.imageUrl : '',
-          };
-        }
-        setDrafts((current) => ({ ...current, ...loadedDrafts }));
-        setPageRecordIds(loadedPageIds);
-        setUploadedImages(media);
-        setDashboardSummary(summary);
-        setApiStatus('connected');
-      })
-      .catch((error: unknown) => {
-        console.error('Unable to load admin pages, media, and dashboard data.', error);
-        if (!active) return;
-        setApiStatus('error');
-        setFeedback(error instanceof Error ? error.message : t.apiOffline);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [t.apiOffline]);
-
-  const siteTranslationEntries = getTranslationEntries(siteTranslations);
+  const siteTranslationEntries = getTranslationEntries(translations[adminLanguage]).map((entry) => ({
+    ...entry,
+    value: translationOverrides[adminLanguage]?.[entry.path]
+      ?? serverTranslationOverrides[entry.path]
+      ?? entry.value,
+  }));
   const translationCategories = Array.from(new Set(siteTranslationEntries.map((entry) => entry.path.split('.')[0])));
   const filteredTranslationEntries = siteTranslationEntries.filter((entry) => {
-    if (/\.(id|category|img|imageUrl)$/.test(entry.path)) return false;
-
     const matchesSearch = `${entry.path} ${entry.value}`.toLowerCase().includes(translationSearch.trim().toLowerCase());
     return matchesSearch && (translationSearch.trim() !== '' || entry.path.startsWith(`${translationCategory}.`));
   });
@@ -473,39 +577,87 @@ export const AdminView: React.FC = () => {
     { id: 'settings', label: t.settings, icon: <Settings size={18} /> },
   ];
 
+  // Save page drafts to Laravel in production mode and to local storage in preview mode.
   const handleSaveDraft = async () => {
-    setIsSavingPage(true);
-    setFeedback('');
+    if (isDevelopmentPreview) {
+      try {
+        const stored = window.localStorage.getItem(ADMIN_LOCAL_STORAGE.pageDrafts);
+        const savedPageIds: AdminPageId[] = [];
+        let existingDrafts: Record<string, unknown> = {};
+        if (stored) {
+          const parsed: unknown = JSON.parse(stored);
+          if (typeof parsed !== 'object' || parsed === null || !isPageDrafts(parsed)) {
+            throw new Error('Stored admin drafts have an invalid format.');
+          }
+          existingDrafts = parsed as Record<string, unknown>;
+          if (Array.isArray(existingDrafts.savedPageIds)) {
+            for (const id of existingDrafts.savedPageIds) {
+              const pageId = pageIds.find((candidate) => candidate === id);
+              if (pageId) savedPageIds.push(pageId);
+            }
+          }
+        }
+        const pagesToSave = Array.from(new Set([...savedPageIds, activePage]));
+        window.localStorage.setItem(ADMIN_LOCAL_STORAGE.pageDrafts, JSON.stringify({
+          ...existingDrafts,
+          [activePage]: drafts[activePage],
+          savedPageIds: pagesToSave,
+        }));
+        setSaved(true);
+        setPendingPageIds((current) => {
+          const remaining = new Set(current);
+          remaining.delete(activePage);
+          return remaining;
+        });
+        setFeedback('');
+      } catch (error) {
+        console.error('Unable to save admin drafts to browser storage.', error);
+        setSaved(false);
+        setFeedback(t.saveError);
+      }
+      return;
+    }
+
     try {
-      const draft = drafts[activePage];
-      const page = await adminApi.savePage({
+      const existingPage = apiPages.find((page) => page.slug === activePage);
+      const currentDraft = drafts[activePage];
+      const pageData: Partial<ApiPage> = {
         slug: activePage,
-        title: draft.title,
-        content: draft.description,
-        metadata: { imageUrl: draft.imageUrl },
+        title: currentDraft.title,
+        content: currentDraft.description,
+        template: existingPage?.template ?? 'default',
+        metadata: {
+          ...(existingPage?.metadata ?? {}),
+          imageUrl: currentDraft.imageUrl,
+        },
+        sort_order: existingPage?.sort_order ?? pageIds.indexOf(activePage),
         is_published: true,
-      }, pageRecordIds[activePage]);
-      setPageRecordIds((current) => ({ ...current, [activePage]: page.id }));
+      };
+
+      if (existingPage) {
+        await adminApi.pages.update(existingPage.id, pageData);
+      } else {
+        await adminApi.pages.create(pageData);
+      }
+
+      const refreshedPages = await adminApi.pages.list();
+      setApiPages(refreshedPages);
+      window.dispatchEvent(new Event('hamrah-pages-updated'));
       setSaved(true);
       setPendingPageIds((current) => {
         const remaining = new Set(current);
         remaining.delete(activePage);
         return remaining;
       });
-      setDashboardSummary((current) => ({
-        ...current,
-        publishedPages: current.publishedPages + (pageRecordIds[activePage] === undefined ? 1 : 0),
-      }));
-      setFeedback(t.saved);
+      setFeedback('');
     } catch (error) {
-      console.error('Unable to save admin page content to the backend.', error);
+      console.error('Unable to save page content through Laravel API.', error);
       setSaved(false);
       setFeedback(error instanceof Error ? error.message : t.saveError);
-    } finally {
-      setIsSavingPage(false);
     }
   };
 
+  // Upload media to Laravel for authenticated users, or keep a local preview copy.
   const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = '';
@@ -522,20 +674,61 @@ export const AdminView: React.FC = () => {
       return;
     }
 
-    try {
-      const uploadedImage = await adminApi.uploadMedia(file);
-      setUploadedImages((current) => [uploadedImage, ...current]);
-      setDashboardSummary((current) => ({ ...current, mediaItems: current.mediaItems + 1 }));
-      setDrafts((current) => ({
-        ...current,
-        [activePage]: { ...current[activePage], imageUrl: uploadedImage.url },
-      }));
-      markPagePending();
-      setFeedback('');
-    } catch (error) {
-      console.error('Unable to upload admin media to the backend.', error);
-      setFeedback(error instanceof Error ? error.message : t.uploadFailed);
+    if (!isDevelopmentPreview) {
+      try {
+        const uploaded = await adminApi.media.upload(file, '', file.name, 'uploads');
+        const newImage: AdminMediaItem = {
+          id: String(uploaded.id),
+          name: uploaded.name || uploaded.title || file.name,
+          url: uploaded.url,
+          type: uploaded.mime_type || file.type,
+          size: uploaded.size ?? file.size,
+        };
+
+        setUploadedImages((current) => [newImage, ...current]);
+        setDrafts((current) => ({
+          ...current,
+          [activePage]: { ...current[activePage], imageUrl: newImage.url },
+        }));
+        markPagePending();
+        setFeedback('');
+      } catch (error) {
+        console.error('Unable to upload admin media to Laravel.', error);
+        setFeedback(error instanceof Error ? error.message : t.uploadFailed);
+      }
+      return;
     }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result !== 'string') {
+        setFeedback(t.uploadFailed);
+        return;
+      }
+      const newImage: AdminMediaItem = {
+        id: `${Date.now()}-${file.name}`,
+        name: file.name,
+        url: reader.result,
+        type: file.type,
+        size: file.size,
+      };
+      const updatedImages = [newImage, ...uploadedImages];
+      try {
+        writeAdminMedia(updatedImages);
+        setUploadedImages(updatedImages);
+        setDrafts((current) => ({
+          ...current,
+          [activePage]: { ...current[activePage], imageUrl: newImage.url },
+        }));
+        markPagePending();
+        setFeedback('');
+      } catch (error) {
+        console.error('Unable to save uploaded admin media.', error);
+        setFeedback(t.uploadFailed);
+      }
+    };
+    reader.onerror = () => setFeedback(t.uploadFailed);
+    reader.readAsDataURL(file);
   };
 
   const handleSiteImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -555,10 +748,21 @@ export const AdminView: React.FC = () => {
     setBusySiteImageId(selectedSiteImageId);
     setFeedback('');
     try {
-      await replaceSiteImage(selectedSiteImageId, file);
+      if (isDevelopmentPreview) {
+        await replaceSiteImage(selectedSiteImageId, file);
+        setFeedback(t.imageSaved);
+        return;
+      }
+      const uploaded = await adminApi.media.upload(file, selectedSiteImageId, file.name, 'site-images');
+      const currentSettings = await adminApi.settings.list();
+      const existing = currentSettings.find((setting) => setting.key === 'site_images');
+      const imageMap = readSettingObject(existing?.value);
+      imageMap[selectedSiteImageId] = uploaded.url;
+      await adminApi.settings.save([{ key: 'site_images', value: imageMap, type: 'json', group: 'media', label: 'Site image overrides', is_public: true }]);
+      window.dispatchEvent(new Event('hamrah-site-settings-updated'));
       setFeedback(t.imageSaved);
     } catch (error) {
-      console.error('Unable to replace a site image on the backend.', error);
+      console.error('Unable to replace a site image through Laravel API.', error);
       setFeedback(error instanceof Error ? error.message : t.uploadFailed);
     } finally {
       setBusySiteImageId(null);
@@ -570,7 +774,17 @@ export const AdminView: React.FC = () => {
     setBusySiteImageId(assetId);
     setFeedback('');
     try {
-      await removeSiteImageReplacement(assetId);
+      if (isDevelopmentPreview) {
+        await removeSiteImageReplacement(assetId);
+        setFeedback(t.imageRestored);
+        return;
+      }
+      const currentSettings = await adminApi.settings.list();
+      const existing = currentSettings.find((setting) => setting.key === 'site_images');
+      const imageMap = readSettingObject(existing?.value);
+      delete imageMap[assetId];
+      await adminApi.settings.save([{ key: 'site_images', value: imageMap, type: 'json', group: 'media', label: 'Site image overrides', is_public: true }]);
+      window.dispatchEvent(new Event('hamrah-site-settings-updated'));
       setFeedback(t.imageRestored);
     } catch (error) {
       console.error('Unable to restore the original site image.', error);
@@ -583,39 +797,96 @@ export const AdminView: React.FC = () => {
   const handleTranslationUpdate = (path: string, value: string | null) => {
     try {
       updateTranslation(adminLanguage, path, value);
-      setFeedback('');
+
+      if (isDevelopmentPreview) {
+        setFeedback(t.translationSaved);
+        return;
+      }
+
+      const targetLanguage = adminLanguage;
+      const targetText = t;
+      const timerKey = `${targetLanguage}:${path}`;
+      const previousTimer = translationSaveTimers.current[timerKey];
+      if (previousTimer) clearTimeout(previousTimer);
+
+      translationSaveTimers.current[timerKey] = setTimeout(async () => {
+        try {
+          const [group, ...keyParts] = path.split('.');
+          await adminApi.translations.save([{
+            locale: targetLanguage,
+            group,
+            key: keyParts.join('.'),
+            value,
+          }]);
+          window.dispatchEvent(new Event('hamrah-translations-updated'));
+          setServerTranslationOverrides((current) => {
+            const next = { ...current };
+            if (value === null) delete next[path];
+            else next[path] = value;
+            return next;
+          });
+          setFeedback(targetText.translationSaved);
+        } catch (error) {
+          console.error('Unable to save a site translation through Laravel API.', error);
+          setFeedback(error instanceof Error ? error.message : targetText.saveError);
+        } finally {
+          delete translationSaveTimers.current[timerKey];
+        }
+      }, 500);
+
+      setFeedback(t.saving);
     } catch (error) {
-      console.error('Unable to update the translation preview.', error);
+      console.error('Unable to update a site translation.', error);
       setFeedback(error instanceof Error ? error.message : t.saveError);
     }
   };
 
-  const handleSaveTranslation = async (path: string, value: string) => {
-    try {
-      await adminApi.saveTranslations(adminLanguage, { [path]: value });
-      setFeedback(t.translationSaved);
-    } catch (error) {
-      console.error(`Unable to save translation "${path}" to the backend.`, error);
-      setFeedback(error instanceof Error ? error.message : t.saveError);
-    }
-  };
-
-  const handleResetTranslation = async (path: string) => {
-    const defaultValue = getDefaultTranslation(adminLanguage, path);
-    if (defaultValue === null) {
-      setFeedback(t.saveError);
-      return;
-    }
-    handleTranslationUpdate(path, null);
-    await handleSaveTranslation(path, defaultValue);
-  };
-
+  // Delete uploaded media from Laravel and clear any page metadata using that image.
   const handleRemoveUploadedImage = async (image: AdminMediaItem) => {
+    const affectedPages = pageIds.filter((pageId) => drafts[pageId].imageUrl === image.url);
+
     try {
-      await adminApi.deleteMedia(image.id);
-      const updatedImages = uploadedImages.filter((item) => item.id !== image.id);
-      setUploadedImages(updatedImages);
-      const affectedPages = pageIds.filter((pageId) => drafts[pageId].imageUrl === image.url);
+      if (isDevelopmentPreview) {
+        const updatedImages = uploadedImages.filter((item) => item.id !== image.id);
+        writeAdminMedia(updatedImages);
+        setUploadedImages(updatedImages);
+      } else {
+        const mediaId = Number(image.id);
+        if (!Number.isInteger(mediaId) || mediaId <= 0) {
+          throw new Error('The selected media item has an invalid server ID.');
+        }
+
+        // Clear page references first so no page keeps pointing to a deleted media file.
+        for (const pageId of affectedPages) {
+          const existingPage = apiPages.find((page) => page.slug === pageId);
+          if (existingPage) {
+            await adminApi.pages.update(existingPage.id, {
+              metadata: {
+                ...(existingPage.metadata ?? {}),
+                imageUrl: '',
+              },
+            });
+          }
+        }
+
+        await adminApi.media.delete(mediaId);
+
+        const [refreshedPages, refreshedMedia] = await Promise.all([
+          adminApi.pages.list(),
+          adminApi.media.list(),
+        ]);
+        setApiPages(refreshedPages);
+        setUploadedImages(
+          refreshedMedia.map((item) => ({
+            id: String(item.id),
+            name: item.name || item.title || 'Image',
+            url: item.url,
+            type: item.mime_type,
+            size: item.size,
+          }))
+        );
+      }
+
       if (affectedPages.length > 0) {
         setDrafts((current) => pageIds.reduce<PageDrafts>((updated, pageId) => {
           const draft = current[pageId];
@@ -625,10 +896,9 @@ export const AdminView: React.FC = () => {
         setPendingPageIds((current) => new Set([...current, ...affectedPages]));
         setSaved(false);
       }
-      setDashboardSummary((current) => ({ ...current, mediaItems: Math.max(0, current.mediaItems - 1) }));
       setFeedback('');
     } catch (error) {
-      console.error('Unable to remove admin media from the backend.', error);
+      console.error('Unable to remove uploaded admin media.', error);
       setFeedback(error instanceof Error ? error.message : t.uploadFailed);
     }
   };
@@ -691,7 +961,7 @@ export const AdminView: React.FC = () => {
           <div className="mt-auto rounded-2xl border border-[#E7EDF3] bg-[#F8FAFC] p-4 dark:border-white/10 dark:bg-[#102B4D]">
             <div className="flex items-center gap-2 text-sm font-extrabold"><CircleHelp size={17} className="text-[#00A992]" />{t.help}</div>
             <p className="mt-2 text-xs leading-5 text-slate-500 dark:text-slate-300">{t.helpText}</p>
-            <div className="mt-3 flex items-center gap-2 text-[10px] font-bold text-amber-700 dark:text-amber-300"><span className="h-1.5 w-1.5 rounded-full bg-amber-400" />{t.localPreview}</div>
+            <div className="mt-3 flex items-center gap-2 text-[10px] font-bold text-amber-700 dark:text-amber-300"><span className={`h-1.5 w-1.5 rounded-full ${apiConnectionStatus === 'connected' ? 'bg-emerald-500' : 'bg-amber-400'}`} />{apiConnectionStatus === 'connected' ? 'API connected' : t.localPreview}</div>
           </div>
         </aside>
 
@@ -725,7 +995,7 @@ export const AdminView: React.FC = () => {
               <button onClick={() => void handleLogout()} className="inline-flex items-center gap-2 rounded-xl border border-red-200 px-2.5 py-2 text-[10px] font-extrabold text-red-600 transition hover:bg-red-50 dark:border-red-400/20 dark:text-red-300 dark:hover:bg-red-400/10 sm:px-3" aria-label={t.logout}>
                 <LogOut size={15} /><span className="hidden md:inline">{t.logout}</span>
               </button>
-              <span className="hidden rounded-full bg-[#E8F8F5] px-3 py-2 text-[10px] font-extrabold text-[#087A6D] dark:bg-[#00BFA5]/10 dark:text-[#00D7BB] sm:inline-flex">{t.localPreview}</span>
+              <span className="hidden rounded-full bg-[#E8F8F5] px-3 py-2 text-[10px] font-extrabold text-[#087A6D] dark:bg-[#00BFA5]/10 dark:text-[#00D7BB] sm:inline-flex">{apiConnectionStatus === 'connected' ? 'API connected' : t.localPreview}</span>
             </div>
           </header>
 
@@ -734,7 +1004,7 @@ export const AdminView: React.FC = () => {
               <div className="space-y-7">
                 <div className={`flex flex-col justify-between gap-5 sm:flex-row sm:items-end ${directionClass}`}>
                   <div>
-                    <p className="inline-flex items-center gap-2 rounded-full bg-[#E8F8F5] px-3 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-[#008F7D] dark:bg-[#00BFA5]/10 dark:text-[#00D7BB]"><span className="h-1.5 w-1.5 rounded-full bg-[#00BFA5]" />{t.localPreview}</p>
+                    <p className="inline-flex items-center gap-2 rounded-full bg-[#E8F8F5] px-3 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-[#008F7D] dark:bg-[#00BFA5]/10 dark:text-[#00D7BB]"><span className="h-1.5 w-1.5 rounded-full bg-[#00BFA5]" />{apiConnectionStatus === 'connected' ? 'API connected' : t.localPreview}</p>
                     <h1 className="mt-2 text-2xl font-black tracking-tight sm:text-3xl">{t.welcome}</h1>
                     <p className="mt-2 text-sm text-slate-500 dark:text-slate-300">{t.summary}</p>
                   </div>
@@ -745,9 +1015,9 @@ export const AdminView: React.FC = () => {
 
                 <div className="grid gap-4 sm:grid-cols-3">
                   {[
-                    { label: t.pages, value: String(dashboardSummary.publishedPages).padStart(2, '0'), note: t.localPreview, icon: <FileText size={19} />, color: 'bg-[#E8F8F5] text-[#008F7D] dark:bg-[#00BFA5]/10 dark:text-[#00D7BB]' },
-                    { label: t.assets, value: String(dashboardSummary.mediaItems).padStart(2, '0'), note: t.siteImages, icon: <Image size={19} />, color: 'bg-[#EDF2FF] text-[#4965B0] dark:bg-blue-400/10 dark:text-blue-300' },
-                    { label: t.edits, value: String(pendingPageIds.size).padStart(2, '0'), note: t.content, icon: <FileText size={19} />, color: 'bg-[#FFF5E6] text-[#C47A16] dark:bg-amber-400/10 dark:text-amber-300' },
+                    { label: t.pages, value: String(dashboardSummary?.publishedPages ?? apiPages.filter((page) => page.is_published).length).padStart(2, '0'), note: t.localPreview, icon: <FileText size={19} />, color: 'bg-[#E8F8F5] text-[#008F7D] dark:bg-[#00BFA5]/10 dark:text-[#00D7BB]' },
+                    { label: t.assets, value: String(dashboardSummary?.mediaItems ?? uploadedImages.length).padStart(2, '0'), note: t.siteImages, icon: <Image size={19} />, color: 'bg-[#EDF2FF] text-[#4965B0] dark:bg-blue-400/10 dark:text-blue-300' },
+                    { label: t.edits, value: String(dashboardSummary?.pendingChanges ?? pendingPageIds.size).padStart(2, '0'), note: t.content, icon: <FileText size={19} />, color: 'bg-[#FFF5E6] text-[#C47A16] dark:bg-amber-400/10 dark:text-amber-300' },
                   ].map((stat) => (
                     <div key={stat.label} className="rounded-2xl border border-[#E7ECF2] bg-white p-5 dark:border-white/10 dark:bg-[#0B1F3A]">
                       <div className="flex items-center justify-between"><span className={`grid h-10 w-10 place-items-center rounded-xl ${stat.color}`}>{stat.icon}</span><span className="text-[10px] font-bold text-slate-400">{stat.note}</span></div>
@@ -759,8 +1029,8 @@ export const AdminView: React.FC = () => {
 
                 <div className="grid gap-6 xl:grid-cols-[1.4fr_0.8fr]">
                   <section className={`rounded-2xl border border-[#E7ECF2] bg-white p-5 dark:border-white/10 dark:bg-[#0B1F3A] sm:p-6 ${directionClass}`}>
-                    <div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-[#E8F8F5] text-[#008F7D] dark:bg-[#00BFA5]/10 dark:text-[#00D7BB]"><Globe2 size={18} /></span><div><h2 className="text-base font-black">{t.apiStatus}</h2><p className="mt-1 text-xs text-slate-400">{apiStatus === 'connected' ? t.apiOffline : apiStatus === 'loading' ? t.saving : t.notConfigured}</p></div></div>
-                    <p className="mt-4 text-xs leading-6 text-slate-500 dark:text-slate-300">{apiStatus === 'error' ? feedback || t.saveError : t.apiNotice}</p>
+                    <div className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-[#FFF5E6] text-[#C47A16] dark:bg-amber-400/10 dark:text-amber-300"><Globe2 size={18} /></span><div><h2 className="text-base font-black">{t.apiStatus}</h2><p className="mt-1 text-xs text-slate-400">{apiConnectionStatus === 'connected' ? 'API connected' : t.apiOffline}</p></div></div>
+                    <p className="mt-4 text-xs leading-6 text-slate-500 dark:text-slate-300">{apiConnectionStatus === 'connected' ? 'Website data is connected to Laravel and saved on the server.' : t.apiNotice}</p>
                     <button onClick={() => openSection('settings')} className="mt-4 text-xs font-extrabold text-[#008F7D] hover:text-[#00BFA5]">{t.settings}<ArrowUpRight className="ms-1 inline" size={14} /></button>
                   </section>
                   <section className="rounded-2xl bg-[#0B1F3A] p-5 text-white dark:bg-[#102B4D] sm:p-6">
@@ -773,11 +1043,11 @@ export const AdminView: React.FC = () => {
                   </section>
                 </div>
 
-                <div className="flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3.5 text-xs leading-5 text-amber-900 dark:border-amber-400/20 dark:bg-amber-400/5 dark:text-amber-100 sm:flex-row sm:items-center">
+                {apiConnectionStatus !== 'connected' && <div className="flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3.5 text-xs leading-5 text-amber-900 dark:border-amber-400/20 dark:bg-amber-400/5 dark:text-amber-100 sm:flex-row sm:items-center">
                   <span className="h-2 w-2 shrink-0 rounded-full bg-amber-400" />
                   <p>{t.apiNotice}</p>
                   <button onClick={() => openSection('settings')} className="font-extrabold underline underline-offset-2 sm:ms-auto">{t.settings}</button>
-                </div>
+                </div>}
               </div>
             )}
 
@@ -785,7 +1055,7 @@ export const AdminView: React.FC = () => {
               <div className="space-y-6">
                 <div className={`flex flex-col justify-between gap-4 sm:flex-row sm:items-end ${directionClass}`}>
                   <div><p className="text-xs font-black uppercase tracking-[0.16em] text-[#00A991]">{t.content}</p><h1 className="mt-2 text-2xl font-black">{t.contentTitle}</h1><p className="mt-2 text-sm text-slate-500 dark:text-slate-300">{t.contentIntro}</p></div>
-                  <button onClick={() => void handleSaveDraft()} disabled={isSavingPage} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0B1F3A] px-5 py-3 text-xs font-extrabold text-white shadow-lg transition hover:bg-[#123258] disabled:cursor-wait disabled:opacity-60 dark:bg-[#00BFA5] dark:text-[#0B1F3A] dark:hover:bg-[#00D7BB]">{saved ? <Check size={16} /> : null}{isSavingPage ? t.saving : saved ? t.saved : t.saveDraft}</button>
+                  <button onClick={handleSaveDraft} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0B1F3A] px-5 py-3 text-xs font-extrabold text-white shadow-lg transition hover:bg-[#123258] dark:bg-[#00BFA5] dark:text-[#0B1F3A] dark:hover:bg-[#00D7BB]">{saved ? <Check size={16} /> : null}{saved ? t.saved : t.saveDraft}</button>
                 </div>
 
                 <div className="grid gap-6 xl:grid-cols-[250px_minmax(0,1fr)]">
@@ -857,7 +1127,7 @@ export const AdminView: React.FC = () => {
                       <input type="search" value={mediaSearch} onChange={(event) => setMediaSearch(event.target.value)} placeholder={t.searchMedia} className={`w-full rounded-xl border border-[#E2E8F0] bg-white py-2.5 text-xs outline-none transition focus:border-[#00BFA5] focus:ring-4 focus:ring-[#00BFA5]/10 dark:border-white/10 dark:bg-[#102B4D] ${isRtl ? 'pr-9 pl-3' : 'pl-9 pr-3'}`} />
                     </label>
                   </div>
-                  <div className="flex items-center gap-2 text-[10px] font-semibold text-slate-400"><span className="h-2 w-2 rounded-full bg-[#00BFA5]" />{t.apiOffline}</div>
+                  <div className="flex items-center gap-2 text-[10px] font-semibold text-slate-400"><span className="h-2 w-2 rounded-full bg-[#00BFA5]" />{apiConnectionStatus === 'connected' ? 'API connected' : t.apiOffline}</div>
                 </div>
                 {feedback && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-xs font-bold text-red-700 dark:bg-red-400/10 dark:text-red-200">{feedback}</p>}
                 {filteredMedia.length === 0 ? (
@@ -870,7 +1140,7 @@ export const AdminView: React.FC = () => {
                           <div className="relative h-48 overflow-hidden bg-slate-100 dark:bg-[#102B4D]"><SiteImage src={image.url} alt={image.name} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" /><span className="absolute bottom-3 left-3 rounded-lg bg-[#0B1F3A]/80 px-2.5 py-1.5 text-[9px] font-bold text-white backdrop-blur-sm">{image.category === 'uploaded' ? t.uploaded : image.category === 'Team' ? t.team : t.projects}</span></div>
                           <div className="flex items-center justify-between gap-3 p-4"><div className="min-w-0"><p className="truncate text-xs font-extrabold">{image.name}</p><p className="mt-1 text-[10px] text-slate-400">{t.chooseImage}</p></div><ArrowUpRight size={16} className="shrink-0 text-[#008F7D]" /></div>
                         </button>
-                        {'id' in image && <button type="button" onClick={() => handleRemoveUploadedImage(image)} className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-xl bg-white/95 text-red-600 shadow-md transition hover:bg-red-50 dark:bg-[#0B1F3A]/90 dark:text-red-300 dark:hover:bg-red-400/10" aria-label={`${t.removeMedia}: ${image.name}`} title={t.removeMedia}><Trash2 size={16} /></button>}
+                        {'id' in image && <button type="button" onClick={() => void handleRemoveUploadedImage(image)} className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-xl bg-white/95 text-red-600 shadow-md transition hover:bg-red-50 dark:bg-[#0B1F3A]/90 dark:text-red-300 dark:hover:bg-red-400/10" aria-label={`${t.removeMedia}: ${image.name}`} title={t.removeMedia}><Trash2 size={16} /></button>}
                       </article>
                     ))}
                   </div>
@@ -927,7 +1197,7 @@ export const AdminView: React.FC = () => {
                     );
                   })}
                 </div>
-                <p className="rounded-xl bg-amber-50 px-4 py-3 text-[11px] leading-5 text-amber-800 dark:bg-amber-400/10 dark:text-amber-200">{t.imageStorageNotice}</p>
+                <p className="rounded-xl bg-amber-50 px-4 py-3 text-[11px] leading-5 text-amber-800 dark:bg-amber-400/10 dark:text-amber-200">{isDevelopmentPreview ? t.imageStorageNotice : 'Site image replacements are stored on the server and shared with website visitors.'}</p>
               </div>
             )}
 
@@ -966,17 +1236,17 @@ export const AdminView: React.FC = () => {
                 ) : (
                   <div className="space-y-3">
                     {filteredTranslationEntries.map((entry) => {
-                      const hasOverride = translationOverrides[adminLanguage]?.[entry.path] !== undefined;
+                      const hasOverride = translationOverrides[adminLanguage]?.[entry.path] !== undefined || serverTranslationOverrides[entry.path] !== undefined;
                       return (
                         <div key={entry.path} className="rounded-2xl border border-[#E7ECF2] bg-white p-4 dark:border-white/10 dark:bg-[#0B1F3A]">
                           <span className={`mb-2 flex items-center justify-between gap-3 text-[10px] font-extrabold text-slate-500 ${directionClass}`}>
                             <span dir="ltr" className="truncate">{entry.path}</span>
-                            {hasOverride && <button type="button" onClick={() => void handleResetTranslation(entry.path)} className="shrink-0 text-[#008F7D] hover:underline">{t.resetTranslation}</button>}
+                            {hasOverride && <button type="button" onClick={() => handleTranslationUpdate(entry.path, null)} className="shrink-0 text-[#008F7D] hover:underline">{t.resetTranslation}</button>}
                           </span>
                           {entry.value.length > 140 ? (
-                            <textarea aria-label={entry.path} value={entry.value} rows={3} onChange={(event) => handleTranslationUpdate(entry.path, event.target.value)} onBlur={(event) => void handleSaveTranslation(entry.path, event.target.value)} className="w-full resize-y rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm leading-6 outline-none focus:border-[#00BFA5] dark:border-white/10 dark:bg-[#102B4D]" />
+                            <textarea aria-label={entry.path} value={entry.value} rows={3} onChange={(event) => handleTranslationUpdate(entry.path, event.target.value)} className="w-full resize-y rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm leading-6 outline-none focus:border-[#00BFA5] dark:border-white/10 dark:bg-[#102B4D]" />
                           ) : (
-                            <input aria-label={entry.path} value={entry.value} onChange={(event) => handleTranslationUpdate(entry.path, event.target.value)} onBlur={(event) => void handleSaveTranslation(entry.path, event.target.value)} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#00BFA5] dark:border-white/10 dark:bg-[#102B4D]" />
+                            <input aria-label={entry.path} value={entry.value} onChange={(event) => handleTranslationUpdate(entry.path, event.target.value)} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#00BFA5] dark:border-white/10 dark:bg-[#102B4D]" />
                           )}
                         </div>
                       );
@@ -1004,7 +1274,7 @@ export const AdminView: React.FC = () => {
                 </section>
                 <section className="rounded-2xl border border-[#E7ECF2] bg-white p-5 dark:border-white/10 dark:bg-[#0B1F3A] sm:p-6">
                   <div className={`flex items-center gap-3 border-b border-slate-100 pb-4 dark:border-white/5 ${directionClass}`}><span className="grid h-10 w-10 place-items-center rounded-xl bg-[#FFF5E6] text-[#C47A16] dark:bg-amber-400/10 dark:text-amber-300"><Globe2 size={19} /></span><div><h2 className="text-sm font-black">{t.apiStatus}</h2><p className="mt-1 text-[10px] text-slate-400">{t.siteAddress}: hamrahtech.com</p></div></div>
-                  <div className={`mt-5 flex flex-col gap-3 rounded-xl bg-[#F8FAFC] p-4 dark:bg-white/[0.03] sm:flex-row sm:items-center ${directionClass}`}><span className="inline-flex items-center gap-2 text-xs font-extrabold"><span className="h-2 w-2 rounded-full bg-amber-400" />{t.notConfigured}</span><p className="text-[11px] leading-5 text-slate-500 dark:text-slate-300">{t.apiNotice}</p></div>
+                  <div className={`mt-5 flex flex-col gap-3 rounded-xl bg-[#F8FAFC] p-4 dark:bg-white/[0.03] sm:flex-row sm:items-center ${directionClass}`}><span className="inline-flex items-center gap-2 text-xs font-extrabold"><span className={`h-2 w-2 rounded-full ${apiConnectionStatus === 'connected' ? 'bg-emerald-500' : 'bg-amber-400'}`} />{apiConnectionStatus === 'connected' ? 'Connected' : t.notConfigured}</span><p className="text-[11px] leading-5 text-slate-500 dark:text-slate-300">{apiConnectionStatus === 'connected' ? 'Website data is connected to Laravel and saved on the server.' : t.apiNotice}</p></div>
                 </section>
               </div>
             )}
